@@ -35,7 +35,7 @@ struct IconView: View {
         case .symbol(let name, let tint):
             // A little depth, in the spirit of the app icon: light falls from
             // above, catches the top edge and lifts the glyph off the tile.
-            let pointSize = size * 0.5
+            let pointSize = size * 0.5 * Self.scale(of: name, at: size)
             let nudge = Self.nudges[name] ?? .zero
             tile
                 .fill(tint.color)
@@ -126,6 +126,14 @@ struct IconView: View {
         "info": CGSize(width: -0.015, height: 0),
         "restart": CGSize(width: 0.058, height: 0),
     ]
+
+    /// How much smaller a symbol is drawn than others, to keep it clear of
+    /// the edges of its tile. The two bubbles of `translate` are far wider
+    /// than any other symbol. A large tile has more room to spare around them.
+    private static func scale(of name: String, at size: CGFloat) -> CGFloat {
+        guard name == "translate" else { return 1 }
+        return size > 40 ? 0.88 : 0.78
+    }
 
     private var tile: RoundedRectangle {
         RoundedRectangle(cornerRadius: shape == .circle ? size / 2 : size * 0.26, style: .continuous)
