@@ -14,7 +14,8 @@
 - Translations in the search: `good morning in german`,
   `rechnung to english` or `gift from german to french`.
 - macOS does the translating, on this Mac and without an account. It downloads
-  a language once, from Settings → Translate.
+  a language once, from Settings → Translate, which lists the ones that are
+  there and adds others.
 
 ### Changed
 

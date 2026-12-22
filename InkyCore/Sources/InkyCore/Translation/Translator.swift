@@ -37,6 +37,25 @@ public enum TranslationProblem: LocalizedError, Hashable, Sendable {
 }
 
 public extension Translator {
+    /// Which of `languages` are downloaded. macOS only says it of two
+    /// together: once two are found, each of the others is asked about with
+    /// those that are there. Naming likely ones first saves most of the asking.
+    func downloaded(among languages: [TranslationLanguage]) async -> Set<TranslationLanguage> {
+        var found: Set<TranslationLanguage> = []
+        for (index, language) in languages.enumerated() where !found.contains(language) {
+            let others = found.isEmpty ? Array(languages[(index + 1)...]) : Array(found)
+            // Two ways to write one language are not translated into each other.
+            for other in others where other.base != language.base {
+                guard !Task.isCancelled else { return found }
+                if await availability(of: TranslationDirection(from: language, to: other)) == .ready {
+                    found.formUnion([language, other])
+                    break
+                }
+            }
+        }
+        return found
+    }
+
     /// The languages of `direction` that are not downloaded. macOS only
     /// says it of two together, so a language is known to be there by any
     /// other it can be translated into. If that tells nothing, it is both.
