@@ -57,6 +57,11 @@ struct LauncherView: View {
                         case .contacts(let browser):
                             ContactBrowserScreen(model: model, browser: browser, focus: $focus)
                                 .transition(motion.screen(isGoingBack: model.isNavigatingBack))
+                        case .translate(let draft):
+                            TranslateScreen(
+                                model: model, draft: draft, languages: model.translationModule?.languages ?? [], focus: $focus
+                            )
+                            .transition(motion.screen(isGoingBack: model.isNavigatingBack))
                         }
                     }
                     // A screen is laid out at its final size from the start.
@@ -106,6 +111,9 @@ struct LauncherView: View {
                     } else if case .files = model.route {
                         FileBrowserScreen.hints
                             .transition(motion.belowCard)
+                    } else if case .translate(let draft) = model.route {
+                        TranslateScreen.hints(for: draft, pasteTarget: model.pasteTarget)
+                            .transition(motion.belowCard)
                     }
                 }
                 .animation(motion.quick, value: model.toast)
@@ -130,6 +138,11 @@ struct LauncherView: View {
             }
         }
         .environment(\.motion, motion)
+        .background {
+            if let translator = model.translationModule?.translator {
+                TranslationHost(translator: translator)
+            }
+        }
         // The user moved it, by clicking into a field or with Tab.
         .onChange(of: focus) { _, target in
             if let target { model.focusDidMove(to: target) }
@@ -161,6 +174,8 @@ struct LauncherView: View {
             LauncherLayout(command: FileBrowserScreen.size)
         case .contacts:
             LauncherLayout(command: ContactBrowserScreen.size)
+        case .translate:
+            LauncherLayout(command: TranslateScreen.size)
         }
     }
 }

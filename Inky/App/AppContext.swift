@@ -14,6 +14,7 @@ final class AppContext {
     let launcher: LauncherController
     let fileModule = FileModule()
     let contacts: ContactsModule
+    let translation: TranslationModule
     let updates = Updates()
 
     /// Called when the commands that can be run, or their hotkeys, may have
@@ -46,13 +47,25 @@ final class AppContext {
         contacts = DebugLaunch.dataDirectory == nil
             ? ContactsModule()
             : ContactsModule(reader: ContactSamples(access: DebugLaunch.contactsAccess))
+        let translator = DebugLaunch.translator
         #else
         let directory = AppSupport.directory
         let caches = AppSupport.cacheDirectory
         uninstaller = ApplicationUninstaller()
         let pasteboard = NSPasteboard.general
         contacts = ContactsModule()
+        let translator = AppleTranslator()
         #endif
+        translation = TranslationModule(translator: translator, pair: preferences.translationPair)
+        #if DEBUG
+        // Nor does such a run read what the user has selected.
+        if DebugLaunch.dataDirectory != nil {
+            translation.readSelection = { _ in try DebugLaunch.selection() }
+        }
+        #endif
+        preferences.onTranslationPairChange = { [preferences, translation] in
+            translation.pair = preferences.translationPair
+        }
         clipboard = ClipboardHistory(
             store: ClipboardStore(directory: directory.appendingPathComponent("Clipboard", isDirectory: true)),
             pasteboard: pasteboard,
@@ -143,6 +156,7 @@ final class AppContext {
                 calculator,
                 TimeModule(),
                 color,
+                translation,
                 browser,
                 fileModule,
             ],
@@ -175,6 +189,8 @@ final class AppContext {
         #endif
         launcher.model.fileScopes = fileModule.scopes
         launcher.model.contactsModule = contacts
+        launcher.model.translationModule = translation
+        launcher.model.downloadLanguages = { [unowned self] in showSettings(pane: translation.id) }
         launcher.model.configureContacts = { [unowned self] in showSettings(pane: contacts.id) }
         launcher.model.openSettings = { [unowned self] in showSettings() }
         launcher.model.configureFallbacks = { [unowned self] in showSettings(pane: "fallbacks") }
@@ -202,6 +218,10 @@ final class AppContext {
         clipboardModule.onOpen = { [unowned self] in launcher.model.showClipboard() }
         fileModule.onOpen = { [unowned self] query in launcher.model.showFiles(query: query) }
         contacts.onOpen = { [unowned self] query in launcher.model.showContacts(query: query) }
+        translation.onOpen = { [unowned self] text, source, target in
+            launcher.model.showTranslate(text, from: source, to: target)
+        }
+        translation.onDownload = { [unowned self] in launcher.model.downloadLanguages() }
         clipboardModule.onClear = { [clipboard] in
             Task { await clipboard.clear() }
         }

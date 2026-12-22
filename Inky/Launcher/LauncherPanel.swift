@@ -267,7 +267,7 @@ final class LauncherController: NSObject, NSWindowDelegate {
         let wasVisible = isVisible
         if !wasVisible, setAsideAt != nil {
             // Put away showing just this, it opens again as it was.
-            if canResume, model.isShowing(item) {
+            if canResume, model.isShowing(item), item.actions.first?.startsAnew != true {
                 show()
                 return
             }
@@ -396,8 +396,9 @@ final class LauncherController: NSObject, NSWindowDelegate {
         guard panel.makeFirstResponder(field) else { return false }
         // A field that takes the keyboard selects what it holds, to be typed
         // over. A link is added to more often than it is replaced, and so
-        // is what was being typed when the launcher was put away.
-        if target == .quicklinkLink || isResumingFocus, let editor = field.currentEditor() {
+        // is what was selected elsewhere to be translated, and what was
+        // being typed when the launcher was put away.
+        if target == .quicklinkLink || target == .translation || isResumingFocus, let editor = field.currentEditor() {
             editor.selectedRange = NSRange(location: (editor.string as NSString).length, length: 0)
         }
         return true
@@ -600,6 +601,9 @@ final class LauncherController: NSObject, NSWindowDelegate {
                     + "groups=\(browser.groups.map { "\($0.name):\($0.count)" }) "
                     + "details=\(browser.selected.flatMap(browser.details(of:)).map { "phones:\($0.phones.count) emails:\($0.emails.count)" } ?? "nil") "
                     + "actions=\(browser.selected.map { model.actions(for: $0).map(\.title) } ?? []))"
+            case .translate(let draft):
+                "translate(text=\(draft.text) direction=\(draft.direction?.title ?? "nil") "
+                    + "translation=\(draft.translation) translating=\(draft.isTranslating) problem=\(draft.problem?.localizedDescription ?? "nil"))"
             }
         }
         // The field that has the keyboard, told by its placeholder, with what

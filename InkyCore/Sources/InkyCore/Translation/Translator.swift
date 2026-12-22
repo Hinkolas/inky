@@ -1,0 +1,61 @@
+import Foundation
+
+/// Whether text can be translated from one language into another.
+public enum TranslationAvailability: Hashable, Sendable {
+    case ready
+    /// It can be once macOS has downloaded the languages.
+    case needsDownload
+    case unsupported
+}
+
+/// Translates text. The app has macOS do it. Tests, and runs that are not
+/// to depend on what this Mac has downloaded, make something up.
+@MainActor
+public protocol Translator: AnyObject {
+    func languages() async -> [TranslationLanguage]
+    func availability(of direction: TranslationDirection) async -> TranslationAvailability
+    /// Only asked for a direction that is ready.
+    func translate(_ text: String, _ direction: TranslationDirection) async throws -> String
+}
+
+/// Why there is no translation.
+public enum TranslationProblem: LocalizedError, Hashable, Sendable {
+    case needsDownload(TranslationDirection)
+    case unsupported(TranslationDirection)
+    case failed(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .needsDownload(let direction):
+            "\(direction.source.name) and \(direction.target.name) have to be downloaded first"
+        case .unsupported(let direction):
+            "macOS does not translate \(direction.title)"
+        case .failed(let message):
+            message
+        }
+    }
+}
+
+public extension Translator {
+    /// Translates `text`, or throws the `TranslationProblem` that is in the
+    /// way of it, or a `CancellationError`.
+    func translation(of text: String, _ direction: TranslationDirection) async throws -> String {
+        switch await availability(of: direction) {
+        case .needsDownload: throw TranslationProblem.needsDownload(direction)
+        case .unsupported: throw TranslationProblem.unsupported(direction)
+        case .ready: break
+        }
+        try Task.checkCancellation()
+        do {
+            let translated = try await translate(text, direction)
+            try Task.checkCancellation()
+            return translated
+        } catch let problem as TranslationProblem {
+            throw problem
+        } catch {
+            try Task.checkCancellation()
+            if error is CancellationError { throw error }
+            throw TranslationProblem.failed(error.localizedDescription)
+        }
+    }
+}

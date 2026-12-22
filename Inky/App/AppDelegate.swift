@@ -144,6 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// `--run <command id>`, `--settings [pane]`, `--search <text>`, `--onboarding [step]`, `--new-quicklink`, `--quicklinks`, `--uninstall [application]`,
 /// `--clipboard [filter]`, `--clipboard-samples`, `--files [name]`, `--update-notice [previous version]`,
 /// `--search-contacts [name]`, `--contacts notAsked|denied`,
+/// `--translate [text]`, `--translator samples|missing|apple`, `--selection <text>`,
 /// `--appearance light|dark`, `--backdrop light|dark`, `--data <folder>`,
 /// `--motion full|reduced|off`, `--slow <factor>`, `--resume <seconds>`.
 ///
@@ -153,7 +154,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 ///
 /// With `--data` the file search only looks in the folder `Files` in there,
 /// so a run neither lists nor reads the user's own files, and the contacts
-/// are made-up ones, so macOS is not asked for the user's.
+/// are made-up ones, so macOS is not asked for the user's. Translations are
+/// made up too, unless `--translator apple` asks for real ones, and what is
+/// selected in the user's application is what `--selection` says.
 ///
 /// Where the keyboard ends up depends on the launcher being the key window,
 /// which a quiet run is not. `--quiet --key` takes the keyboard while still
@@ -186,6 +189,22 @@ enum DebugLaunch {
         case "denied": .denied
         default: .allowed
         }
+    }
+
+    /// What translates in this run.
+    static var translator: any Translator {
+        switch value(after: "--translator") {
+        case "apple": AppleTranslator()
+        case "samples": TranslationSamples(isMissing: false)
+        case "missing": TranslationSamples(isMissing: true)
+        default: dataDirectory == nil ? AppleTranslator() : TranslationSamples(isMissing: false)
+        }
+    }
+
+    /// What a run with data of its own finds selected.
+    static func selection() throws -> String {
+        guard let text = value(after: "--selection") else { throw InkyError("No selected text was found") }
+        return text
     }
 
     private static func value(after flag: String) -> String? {
@@ -279,7 +298,7 @@ enum DebugLaunch {
                 Task { await context.engine.reloadAll() }
             }
         }
-        guard !Set(arguments).isDisjoint(with: ["--show", "--query", "--new-quicklink", "--quicklinks", "--uninstall", "--clipboard", "--files", "--search-contacts", "--run"]) else {
+        guard !Set(arguments).isDisjoint(with: ["--show", "--query", "--new-quicklink", "--quicklinks", "--uninstall", "--clipboard", "--files", "--search-contacts", "--translate", "--run"]) else {
             return
         }
         Task {
@@ -333,6 +352,11 @@ enum DebugLaunch {
                 context.launcher.model.showContacts(query: value(after: "--search-contacts") ?? "")
                 // The first of them read before a key is pressed.
                 try? await Task.sleep(for: .milliseconds(200))
+            }
+            if arguments.contains("--translate") {
+                context.launcher.model.showTranslate(value(after: "--translate") ?? "")
+                // Translated before a key is pressed.
+                try? await Task.sleep(for: .milliseconds(500))
             }
             for key in (value(after: "--keys") ?? "").split(separator: " ") {
                 try? await Task.sleep(for: .milliseconds(keyDelay))

@@ -137,11 +137,18 @@ struct FilterField: View {
 /// and an arrow.
 struct BarMenuLabel: View {
     let title: String
+    /// Said more quietly after the title.
+    var detail: String?
 
     var body: some View {
         HStack(spacing: 7) {
             Text(title)
                 .font(.system(size: 13.5, weight: .medium))
+            if let detail {
+                Text(detail)
+                    .font(.system(size: 13.5))
+                    .foregroundStyle(.secondary)
+            }
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(.secondary)
