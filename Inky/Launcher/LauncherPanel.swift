@@ -603,7 +603,7 @@ final class LauncherController: NSObject, NSWindowDelegate {
                     + "actions=\(browser.selected.map { model.actions(for: $0).map(\.title) } ?? []))"
             case .translate(let draft):
                 "translate(text=\(draft.text) direction=\(draft.direction?.title ?? "nil") "
-                    + "translation=\(draft.translation) translating=\(draft.isTranslating) problem=\(draft.problem?.localizedDescription ?? "nil"))"
+                    + "translation=\(draft.translation) translating=\(draft.isTranslating) problem=\(draft.problem?.localizedDescription ?? "nil") missing=\(draft.missing.map(\.id)))"
             }
         }
         // The field that has the keyboard, told by its placeholder, with what

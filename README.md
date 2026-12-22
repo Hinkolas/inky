@@ -232,7 +232,7 @@ the settings' list of all commands is narrowed down to),
 at a step), `--quicklinks`, `--new-quicklink`, `--uninstall [application]`,
 `--clipboard [filter]`, `--clipboard-samples` (fill an empty history with
 made-up copies, with `--data` only), `--appearance light|dark`,
-`--translate [text]`, `--translator samples|missing|apple` (made-up
+`--translate [text]`, `--translator samples|missing[:<languages>]|apple` (made-up
 translations, which a run with `--data` has anyway, none for want of the
 languages, or those of macOS), `--selection <text>` (what a run with `--data`
 finds selected),

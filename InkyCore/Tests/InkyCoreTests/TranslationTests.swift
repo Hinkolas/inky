@@ -10,12 +10,17 @@ private let french = TranslationLanguage("fr")
 @MainActor
 private final class StubTranslator: Translator {
     var availability = TranslationAvailability.ready
+    /// If set, what is there. Anything else needs its download.
+    var installed: Set<String>?
     var error: (any Error)?
     var delay: Duration = .zero
     private(set) var asked: [String] = []
 
     func languages() async -> [TranslationLanguage] { TranslationLanguage.known }
-    func availability(of direction: TranslationDirection) async -> TranslationAvailability { availability }
+    func availability(of direction: TranslationDirection) async -> TranslationAvailability {
+        guard let installed else { return availability }
+        return installed.isSuperset(of: [direction.source.id, direction.target.id]) ? .ready : .needsDownload
+    }
 
     func translate(_ text: String, _ direction: TranslationDirection) async throws -> String {
         asked.append(text)
@@ -150,12 +155,12 @@ private final class StubTranslator: Translator {
     @Test func aMissingLanguageLeadsToItsDownload() async throws {
         translator.availability = .needsDownload
         let module = makeModule()
-        var downloads = 0
-        module.onDownload = { downloads += 1 }
+        var downloads: [TranslationDirection] = []
+        module.onDownload = { downloads.append($0) }
         let item = try await answer("hello in german", in: module)
         #expect(item.title == "Download English and German to translate")
         try await item.actions[0].perform(ActionContext())
-        #expect(downloads == 1)
+        #expect(downloads == [TranslationDirection(from: english, to: german)])
         #expect(translator.asked.isEmpty)
     }
 
@@ -225,6 +230,39 @@ private final class StubTranslator: Translator {
         draft.choose(source: french)
         #expect(draft.chosenTarget == nil)
         #expect(draft.direction == TranslationDirection(from: french, to: german))
+    }
+
+    /// Waits for the draft to say that `ids` are missing.
+    private func expectMissing(_ ids: [String], in draft: TranslationDraft) async {
+        for _ in 0..<200 where draft.missing.map(\.id) != ids {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(draft.missing.map(\.id) == ids)
+    }
+
+    @Test func theLanguagesItIsSetToHaveToBeThere() async {
+        translator.installed = []
+        let draft = makeDraft()
+        // Before anything is typed. Neither is known to be there.
+        await expectMissing(["en", "de"], in: draft)
+        translator.installed = ["en", "es"]
+        draft.retry()
+        await expectMissing(["de"], in: draft)
+        translator.installed = ["en", "es", "de"]
+        draft.retry()
+        await expectMissing([], in: draft)
+        draft.choose(target: french)
+        await expectMissing(["fr"], in: draft)
+        draft.choose(target: nil)
+        await expectMissing([], in: draft)
+    }
+
+    @Test func aLanguageThatWasOnlyRecognizedDoesNotTakeOver() async {
+        translator.installed = ["en", "de"]
+        let draft = makeDraft("Où est la gare, s'il vous plaît ?")
+        #expect(await draft.finished() == nil)
+        #expect(draft.problem == .needsDownload(TranslationDirection(from: french, to: german)))
+        await expectMissing([], in: draft)
     }
 
     @Test func aDownloadedLanguageIsTriedAgain() async {

@@ -7,6 +7,7 @@ import SwiftUI
 struct TranslationSettings: View {
     @Bindable var preferences: Preferences
     let module: TranslationModule
+    let navigation: SettingsNavigation
 
     @State private var availability: [TranslationLanguage: TranslationAvailability] = [:]
     /// What macOS is asked to download. Its question comes up over this window.
@@ -31,7 +32,7 @@ struct TranslationSettings: View {
                         Label("Downloaded", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.secondary)
                     case .needsDownload:
-                        Button("Download…") { ask(for: language) }
+                        Button("Download…") { ask(for: direction(for: language)) }
                     case .unsupported:
                         Text("Not available").foregroundStyle(.secondary)
                     case nil:
@@ -47,6 +48,12 @@ struct TranslationSettings: View {
         .translationTask(download) { session in
             // Turned down is an answer too. The list shows what came of it.
             try? await session.prepareTranslation()
+        }
+        // Asked for in the launcher.
+        .onChange(of: navigation.download, initial: true) { _, wanted in
+            guard let wanted else { return }
+            navigation.download = nil
+            ask(for: wanted)
         }
         // Downloads go on, and are removed, outside of Inky.
         .task(id: pair) {
@@ -97,8 +104,7 @@ struct TranslationSettings: View {
         }
     }
 
-    private func ask(for language: TranslationLanguage) {
-        let direction = direction(for: language)
+    private func ask(for direction: TranslationDirection) {
         let wanted = TranslationSession.Configuration(source: direction.source.locale, target: direction.target.locale)
         if download?.source == wanted.source, download?.target == wanted.target {
             // Asked for once more, after it was turned down.

@@ -4,11 +4,11 @@ import InkyCore
 /// Made-up translations, for looking at how they are shown whatever this
 /// Mac has downloaded: used by a run with `--data`.
 final class TranslationSamples: Translator {
-    /// Whether the run is to be one without the languages it needs.
-    private let isMissing: Bool
+    /// The languages the run is to be without. Nil is all of them.
+    private let missing: Set<String>?
 
-    init(isMissing: Bool) {
-        self.isMissing = isMissing
+    init(missing: Set<String>? = []) {
+        self.missing = missing
     }
 
     private static let samples = [
@@ -21,7 +21,8 @@ final class TranslationSamples: Translator {
     func languages() async -> [TranslationLanguage] { TranslationLanguage.known }
 
     func availability(of direction: TranslationDirection) async -> TranslationAvailability {
-        isMissing ? .needsDownload : .ready
+        guard let missing else { return .needsDownload }
+        return missing.isDisjoint(with: [direction.source.id, direction.target.id]) ? .ready : .needsDownload
     }
 
     func translate(_ text: String, _ direction: TranslationDirection) async throws -> String {

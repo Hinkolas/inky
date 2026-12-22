@@ -25,8 +25,8 @@ public final class TranslationModule: Module {
     /// Set by the app to show the screen, with what is to be translated, and
     /// from which language into which where that was said.
     public var onOpen: (@MainActor (String, _ source: TranslationLanguage?, _ target: TranslationLanguage?) -> Void)?
-    /// Set by the app to show where languages are downloaded.
-    public var onDownload: (@MainActor () -> Void)?
+    /// Set by the app to have macOS download the languages of a direction.
+    public var onDownload: (@MainActor (TranslationDirection) -> Void)?
     /// What is selected in an application. Throws if that cannot be read.
     public var readSelection: @MainActor (pid_t?) throws -> String = TranslationModule.selection(in:)
 
@@ -187,8 +187,8 @@ public final class TranslationModule: Module {
             item.title = "Download \(request.direction.source.name) and \(request.direction.target.name) to translate"
             item.subtitle = nil
             item.actions = [
-                Action("Open Settings", symbol: "arrow.down.circle") { [weak self] _ in
-                    self?.onDownload?()
+                Action("Download Now", symbol: "arrow.down.circle") { [weak self] _ in
+                    self?.onDownload?(request.direction)
                 },
             ]
         case .failure(let problem):

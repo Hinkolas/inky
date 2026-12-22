@@ -18,15 +18,20 @@ struct TranslateScreen: View {
     /// application the user was in.
     static func hints(for draft: TranslationDraft, pasteTarget: String?) -> some View {
         KeyHintBar {
-            // With something in the way, there is nothing to copy.
-            if draft.problem == nil {
-                KeyHint(["↵"], title: "Copy")
-                if let pasteTarget {
-                    KeyHint(["⌘", "↵"], title: "Paste into \(pasteTarget)")
+            if !draft.missing.isEmpty {
+                KeyHint(["↵"], title: "Download")
+                KeyHint(["esc"], title: "Back")
+            } else {
+                // With something in the way, there is nothing to copy.
+                if draft.problem == nil {
+                    KeyHint(["↵"], title: "Copy")
+                    if let pasteTarget {
+                        KeyHint(["⌘", "↵"], title: "Paste into \(pasteTarget)")
+                    }
                 }
+                KeyHint(["⇥"], title: "Swap Languages")
+                KeyHint(["⇧", "↵"], title: "New Line")
             }
-            KeyHint(["⇥"], title: "Swap Languages")
-            KeyHint(["⇧", "↵"], title: "New Line")
         }
     }
 
@@ -41,7 +46,7 @@ struct TranslateScreen: View {
                 CircleButton(symbol: "arrow.left.arrow.right", size: LauncherMetrics.barControlSize, help: "Swap languages (⇥)") {
                     draft.swap()
                 }
-                .disabled(draft.direction == nil)
+                .disabled(draft.direction == nil || !draft.missing.isEmpty)
                 targetMenu
             }
         } content: {
@@ -52,6 +57,46 @@ struct TranslateScreen: View {
                     .frame(height: Self.panelHeight)
                     .padding([.horizontal, .bottom], LauncherMetrics.panelInset)
             }
+            // Out of sight rather than gone, so that the text and the
+            // keyboard are where they were once the languages are there.
+            .opacity(draft.missing.isEmpty ? 1 : 0)
+            .allowsHitTesting(draft.missing.isEmpty)
+            .accessibilityHidden(!draft.missing.isEmpty)
+            .overlay {
+                if !draft.missing.isEmpty { missingNote }
+            }
+        }
+    }
+
+    /// Takes the whole card while the languages it is set to are missing.
+    private var missingNote: some View {
+        let names = draft.missing.map(\.name).formatted(.list(type: .and).locale(Locale(identifier: "en")))
+        return VStack(spacing: 8) {
+            Image(systemName: "arrow.down.circle")
+                .font(.system(size: 28))
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 4)
+            Text("\(names) \(draft.missing.count == 1 ? "is" : "are") not downloaded yet")
+                .font(.system(size: 15, weight: .semibold))
+            Text("macOS translates right on your Mac, and needs to download each language once for that.")
+                .font(.system(size: 12.5))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 340)
+            HStack(spacing: 8) {
+                LanguageMenu(
+                    automatic: "\(draft.pair.first.name) or \(draft.pair.second.name)",
+                    pair: draft.pair,
+                    languages: languages,
+                    selection: Binding(get: { draft.chosenTarget }, set: { draft.choose(target: $0) })
+                ) {
+                    BarMenuLabel(title: "Change Language")
+                }
+                CapsuleButton(title: "Download Now", keys: ["↵"], isProminent: true) {
+                    model.downloadLanguages(draft.setting)
+                }
+            }
+            .padding(.top, 10)
         }
     }
 
@@ -60,25 +105,25 @@ struct TranslateScreen: View {
     private var sourceMenu: some View {
         let detected = draft.chosenSource == nil ? draft.direction?.source : nil
         return LanguageMenu(
-            title: (draft.chosenSource ?? detected)?.name ?? "Any Language",
-            detail: detected == nil ? nil : "detected",
             automatic: "Detect Language",
             pair: draft.pair,
             languages: languages,
             selection: Binding(get: { draft.chosenSource }, set: { draft.choose(source: $0) })
-        )
+        ) {
+            BarMenuLabel(title: (draft.chosenSource ?? detected)?.name ?? "Any Language", detail: detected == nil ? nil : "detected")
+        }
         .help("The language of the text")
     }
 
     private var targetMenu: some View {
         LanguageMenu(
-            title: (draft.chosenTarget ?? draft.direction?.target ?? draft.pair.first).name,
-            detail: nil,
             automatic: "\(draft.pair.first.name) or \(draft.pair.second.name)",
             pair: draft.pair,
             languages: languages,
             selection: Binding(get: { draft.chosenTarget }, set: { draft.choose(target: $0) })
-        )
+        ) {
+            BarMenuLabel(title: (draft.chosenTarget ?? draft.direction?.target ?? draft.pair.first).name)
+        }
         .help("The language to translate into")
     }
 
@@ -108,7 +153,7 @@ struct TranslateScreen: View {
                 PanelLabel(direction.target.name)
             }
             if let problem = draft.problem {
-                ProblemNote(problem: problem, download: model.downloadLanguages)
+                ProblemNote(problem: problem) { model.downloadLanguages($0) }
             } else if !draft.translation.isEmpty {
                 ScrollView {
                     Text(draft.translation)
@@ -130,13 +175,13 @@ struct TranslateScreen: View {
 /// Says why there is no translation, and what to do about it.
 private struct ProblemNote: View {
     let problem: TranslationProblem
-    let download: () -> Void
+    let download: (TranslationDirection) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if case .needsDownload(let direction) = problem {
                 Text("macOS translates on your Mac, once it has downloaded \(direction.source.name) and \(direction.target.name).")
-                CapsuleButton(title: "Download in Settings", keys: ["↵"], isProminent: true, action: download)
+                CapsuleButton(title: "Download Now", keys: ["↵"], isProminent: true) { download(direction) }
             } else {
                 Text(problem.localizedDescription)
             }
@@ -149,13 +194,12 @@ private struct ProblemNote: View {
 
 /// Chooses one of the languages, or leaves it to Inky. The two of the
 /// settings come first.
-private struct LanguageMenu: View {
-    let title: String
-    let detail: String?
+private struct LanguageMenu<Title: View>: View {
     let automatic: String
     let pair: LanguagePair
     let languages: [TranslationLanguage]
     @Binding var selection: TranslationLanguage?
+    @ViewBuilder let title: Title
 
     var body: some View {
         Menu {
@@ -173,7 +217,7 @@ private struct LanguageMenu: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            BarMenuLabel(title: title, detail: detail)
+            title
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

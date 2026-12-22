@@ -190,7 +190,11 @@ final class AppContext {
         launcher.model.fileScopes = fileModule.scopes
         launcher.model.contactsModule = contacts
         launcher.model.translationModule = translation
-        launcher.model.downloadLanguages = { [unowned self] in showSettings(pane: translation.id) }
+        launcher.model.downloadLanguages = { [unowned self] direction in
+            // What was typed is still there afterwards.
+            launcher.hide(resumable: true)
+            showSettings(pane: translation.id, download: direction, closingLauncher: false)
+        }
         launcher.model.configureContacts = { [unowned self] in showSettings(pane: contacts.id) }
         launcher.model.openSettings = { [unowned self] in showSettings() }
         launcher.model.configureFallbacks = { [unowned self] in showSettings(pane: "fallbacks") }
@@ -221,7 +225,7 @@ final class AppContext {
         translation.onOpen = { [unowned self] text, source, target in
             launcher.model.showTranslate(text, from: source, to: target)
         }
-        translation.onDownload = { [unowned self] in launcher.model.downloadLanguages() }
+        translation.onDownload = { [unowned self] direction in launcher.model.downloadLanguages(direction) }
         clipboardModule.onClear = { [clipboard] in
             Task { await clipboard.clear() }
         }
@@ -265,13 +269,20 @@ final class AppContext {
         favicons.refreshAll(including: quicklinks.quicklinks.compactMap { Favicon.host(of: $0.link) })
     }
 
-    /// `search` is what the list of all commands is narrowed down to.
-    func showSettings(pane: String? = nil, search: String? = nil, activating: Bool = true) {
-        launcher.hide()
+    /// `search` is what the list of all commands is narrowed down to, and
+    /// `download` what macOS is asked to download for translating.
+    func showSettings(
+        pane: String? = nil,
+        search: String? = nil,
+        download: TranslationDirection? = nil,
+        closingLauncher: Bool = true,
+        activating: Bool = true
+    ) {
+        if closingLauncher { launcher.hide() }
         if settingsWindow == nil {
             settingsWindow = SettingsWindowController(context: self)
         }
-        settingsWindow?.show(pane: pane, search: search, activating: activating)
+        settingsWindow?.show(pane: pane, search: search, download: download, activating: activating)
     }
 
     /// Shows the welcome window. Once it closes, it is not shown by itself again.

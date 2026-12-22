@@ -31,15 +31,33 @@ public final class TranslationDraft {
     /// Nil while there is nothing to translate.
     public private(set) var direction: TranslationDirection?
 
+    /// The languages that have to be downloaded before anything can be
+    /// translated the way the screen is set. A language that was only
+    /// recognized in the text is a `problem` instead: it comes and goes as
+    /// one types.
+    public private(set) var missing: [TranslationLanguage] = []
+
     /// The two languages of the settings.
     public var pair: LanguagePair {
-        didSet { if pair != oldValue { update() } }
+        didSet {
+            guard pair != oldValue else { return }
+            update()
+            check()
+        }
+    }
+
+    /// The way the screen is set, whatever the text is in.
+    public var setting: TranslationDirection {
+        let target = chosenTarget ?? (chosenSource?.base == pair.first.base ? pair.second : pair.first)
+        let source = chosenSource ?? (target.base == pair.first.base ? pair.second : pair.first)
+        return TranslationDirection(from: source, to: target)
     }
 
     @ObservationIgnored private let translator: any Translator
     /// How long to wait for the next key before translating.
     @ObservationIgnored private let pause: Duration
     @ObservationIgnored private var work: Task<Void, Never>?
+    @ObservationIgnored private var checking: Task<Void, Never>?
     @ObservationIgnored private var beforeSwap: (TranslationLanguage?, TranslationLanguage?)?
 
     public init(
@@ -57,6 +75,7 @@ public final class TranslationDraft {
         self.translator = translator
         self.pause = pause
         update()
+        check()
     }
 
     public func choose(source: TranslationLanguage?) {
@@ -65,6 +84,7 @@ public final class TranslationDraft {
         // From a language into itself is nothing to ask for.
         if let source, source.base == chosenTarget?.base { chosenTarget = nil }
         update()
+        check()
     }
 
     public func choose(target: TranslationLanguage?) {
@@ -72,6 +92,7 @@ public final class TranslationDraft {
         chosenTarget = target
         if let target, target.base == chosenSource?.base { chosenSource = nil }
         update()
+        check()
     }
 
     /// Translates the same text the other way: for a word that was taken to
@@ -88,6 +109,25 @@ public final class TranslationDraft {
     /// downloaded since.
     public func retry() {
         if problem != nil { update() }
+        if !missing.isEmpty { check() }
+    }
+
+    /// Sees whether the languages the screen is set to are there.
+    private func check() {
+        checking?.cancel()
+        let setting = setting
+        checking = Task { [translator] in
+            let availability = await translator.availability(of: setting)
+            guard !Task.isCancelled else { return }
+            guard availability == .needsDownload else {
+                missing = []
+                return
+            }
+            // At once, and then which of the two it is: that takes a while.
+            if missing.isEmpty { missing = [setting.source, setting.target] }
+            let found = await translator.missingLanguages(of: setting)
+            if !Task.isCancelled { missing = found }
+        }
     }
 
     /// The translation of what is typed, once it is there. Nil if there is
