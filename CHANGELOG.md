@@ -15,7 +15,7 @@
   `rechnung to english` or `gift from german to french`.
 - macOS does the translating, on this Mac and without an account. It downloads
   a language once, from Settings → Translate, which lists the ones that are
-  there and adds others.
+  there and adds others. They are removed in System Settings, which it opens.
 
 ### Changed
 
