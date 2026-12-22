@@ -464,6 +464,7 @@ struct AboutPane: View {
 struct ModulePane: View {
     let module: any Module
     let context: AppContext
+    let navigation: SettingsNavigation
 
     var body: some View {
         let preferences = context.preferences
@@ -510,7 +511,7 @@ struct ModulePane: View {
                 ColorPickSettings(preferences: preferences)
             case TranslationModule.moduleID:
                 // First what the launcher sends the user here for.
-                TranslationSettings(preferences: preferences, module: context.translation)
+                TranslationSettings(preferences: preferences, module: context.translation, navigation: navigation)
                 Examples(["good morning in german", "rechnung to english", "gift from german to french"])
             case "browser":
                 Examples([

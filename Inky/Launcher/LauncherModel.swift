@@ -67,8 +67,8 @@ final class LauncherModel {
     @ObservationIgnored var configureContacts: () -> Void = {}
     /// What translates, for its screen.
     @ObservationIgnored var translationModule: TranslationModule?
-    /// Shows the settings where languages are downloaded.
-    @ObservationIgnored var downloadLanguages: () -> Void = {}
+    /// Has macOS download the languages of a direction, from the settings.
+    @ObservationIgnored var downloadLanguages: (TranslationDirection) -> Void = { _ in }
     @ObservationIgnored var openSettings: () -> Void = {}
     @ObservationIgnored var configureFallbacks: () -> Void = {}
     /// Shows a command in the settings, where it gets a hotkey.
@@ -1138,8 +1138,8 @@ final class LauncherModel {
     /// Copies the translation, once it is there, and closes. `pasting` also
     /// pastes it into the application the user was in, over what is selected.
     private func useTranslation(of draft: TranslationDraft, pasting: Bool) {
-        if case .needsDownload = draft.problem {
-            downloadLanguages()
+        if case .needsDownload(let direction) = draft.problem {
+            downloadLanguages(direction)
             return
         }
         let target = frontmostPID
@@ -1153,6 +1153,15 @@ final class LauncherModel {
     }
 
     private func handleKey(_ key: String, _ modifiers: KeyShortcut.Modifiers, in draft: TranslationDraft, _ event: NSEvent) -> Bool {
+        guard draft.missing.isEmpty else {
+            switch (key, modifiers) {
+            case ("return", []): downloadLanguages(draft.setting)
+            case ("escape", []): popRoute()
+            // The text is out of sight, and is not to be typed into.
+            default: return modifiers.subtracting(.shift).isEmpty || (key == "v" && modifiers == .command)
+            }
+            return true
+        }
         let editor = event.window?.firstResponder as? NSTextView
         switch (key, modifiers) {
         case ("return", []): useTranslation(of: draft, pasting: false)

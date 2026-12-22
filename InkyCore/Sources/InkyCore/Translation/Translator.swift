@@ -37,6 +37,24 @@ public enum TranslationProblem: LocalizedError, Hashable, Sendable {
 }
 
 public extension Translator {
+    /// The languages of `direction` that are not downloaded. macOS only
+    /// says it of two together, so a language is known to be there by any
+    /// other it can be translated into. If that tells nothing, it is both.
+    func missingLanguages(of direction: TranslationDirection) async -> [TranslationLanguage] {
+        let both = [direction.source, direction.target]
+        var missing: [TranslationLanguage] = []
+        for language in both {
+            var isThere = false
+            for other in TranslationLanguage.known where !both.contains(where: { $0.base == other.base }) {
+                guard !Task.isCancelled else { return both }
+                isThere = await availability(of: TranslationDirection(from: language, to: other)) == .ready
+                if isThere { break }
+            }
+            if !isThere { missing.append(language) }
+        }
+        return missing.isEmpty ? both : missing
+    }
+
     /// Translates `text`, or throws the `TranslationProblem` that is in the
     /// way of it, or a `CancellationError`.
     func translation(of text: String, _ direction: TranslationDirection) async throws -> String {

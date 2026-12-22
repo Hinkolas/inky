@@ -17,6 +17,8 @@ final class SettingsNavigation {
     var pane: SettingsPane = .general
     /// What the list of all commands is narrowed down to.
     var commandSearch = ""
+    /// The languages macOS is to be asked to download, until it was.
+    var download: TranslationDirection?
 }
 
 final class SettingsWindowController: NSWindowController {
@@ -50,8 +52,10 @@ final class SettingsWindowController: NSWindowController {
 
     /// `pane` is "general", "commands", "fallbacks", "about" or a module id.
     /// `search` is what the list of all commands is narrowed down to.
-    func show(pane: String? = nil, search: String? = nil, activating: Bool = true) {
+    /// `download` is what macOS is asked to download for translating.
+    func show(pane: String? = nil, search: String? = nil, download: TranslationDirection? = nil, activating: Bool = true) {
         if let search { navigation.commandSearch = search }
+        if let download { navigation.download = download }
         switch pane {
         case nil: break
         case "general": navigation.pane = .general
@@ -139,7 +143,7 @@ struct SettingsView: View {
                     AboutPane { context.showOnboarding() }
                 case .module(let id):
                     if let module = modules.first(where: { $0.id == id }) {
-                        ModulePane(module: module, context: context)
+                        ModulePane(module: module, context: context, navigation: navigation)
                     }
                 }
             }

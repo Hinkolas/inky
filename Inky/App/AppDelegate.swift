@@ -144,7 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// `--run <command id>`, `--settings [pane]`, `--search <text>`, `--onboarding [step]`, `--new-quicklink`, `--quicklinks`, `--uninstall [application]`,
 /// `--clipboard [filter]`, `--clipboard-samples`, `--files [name]`, `--update-notice [previous version]`,
 /// `--search-contacts [name]`, `--contacts notAsked|denied`,
-/// `--translate [text]`, `--translator samples|missing|apple`, `--selection <text>`,
+/// `--translate [text]`, `--translator samples|missing[:<languages>]|apple`, `--selection <text>`,
 /// `--appearance light|dark`, `--backdrop light|dark`, `--data <folder>`,
 /// `--motion full|reduced|off`, `--slow <factor>`, `--resume <seconds>`.
 ///
@@ -195,9 +195,12 @@ enum DebugLaunch {
     static var translator: any Translator {
         switch value(after: "--translator") {
         case "apple": AppleTranslator()
-        case "samples": TranslationSamples(isMissing: false)
-        case "missing": TranslationSamples(isMissing: true)
-        default: dataDirectory == nil ? AppleTranslator() : TranslationSamples(isMissing: false)
+        case "samples": TranslationSamples()
+        case "missing": TranslationSamples(missing: nil)
+        // Without some languages: `missing:de,fr`.
+        case let value? where value.hasPrefix("missing:"):
+            TranslationSamples(missing: Set(value.dropFirst(8).split(separator: ",").map(String.init)))
+        default: dataDirectory == nil ? AppleTranslator() : TranslationSamples()
         }
     }
 
