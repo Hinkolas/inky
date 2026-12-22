@@ -6,6 +6,32 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Inky</title>
         <item>
+            <title>0.1.0-rc.4</title>
+            <pubDate>Tue, 22 Dec 2026 13:20:39 +0000</pubDate>
+            <link>https://github.com/Hinkolas/inky</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/Hinkolas/inky/releases/tag/v0.1.0-rc.4</sparkle:fullReleaseNotesLink>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>103</sparkle:version>
+            <sparkle:shortVersionString>0.1.0-rc.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<p>Text is translated from the search and on a screen of its own, by macOS and on this Mac: that is the fourth release candidate.</p>
+<div class="markdown-heading"><h3 class="heading-element">Added</h3><a id="user-content-added" class="anchor" aria-label="Permalink: Added" href="#added"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Translate, a command with a screen of its own: what is typed is translated below as you type. Inky recognizes the language and goes back and forth between two that are chosen under Settings → Translate; the menus choose any other. Return copies the translation, ⌘↵ pastes it into the app you are in, and Tab turns the languages around. It can be a fallback command.</li>
+<li>Translate Selection, a command that opens Translate with the text selected in another app. It needs Accessibility access, as pasting does.</li>
+<li>Translations in the search: <code>good morning in german</code>, <code>rechnung to english</code> or <code>gift from german to french</code>.</li>
+<li>macOS does the translating, on this Mac and without an account. It downloads a language once, from Settings → Translate, which lists the ones that are there and adds others. They are removed in System Settings, which it opens.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Changed</h3><a id="user-content-changed" class="anchor" aria-label="Permalink: Changed" href="#changed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>⌘, in a command's screen opens the settings of that command: in the clipboard history those of the clipboard history. In the search it opens General, where before it opened the page that was last looked at.</li>
+<li>⌘, puts the launcher away as it is, so that a quicklink that was being written is still there when the launcher opens again.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.4/Inky-0.1.0-rc.4.zip" length="4187606" type="application/octet-stream" sparkle:edSignature="X+kByhe1MKFRVJSYq2kG+rI00i0pusMySUDg80KJL/VlFIcoFay34ohNKtDO5buroEfxUflsg6QVF27Va9XMCQ=="/>
+        </item>
+        <item>
             <title>0.1.0-rc.3</title>
             <pubDate>Tue, 24 Nov 2026 20:46:29 +0000</pubDate>
             <link>https://github.com/Hinkolas/inky</link>
@@ -48,35 +74,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
 ]]></description>
             <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.2/Inky-0.1.0-rc.2.zip" length="4037875" type="application/octet-stream" sparkle:edSignature="RnB2XI7HzioCecbiJCisWcg9eYC3m3N4P0voYxzUPjy9dCKdzqnchE5mhNFEeISn0towkGvIu2cvsk0qwnVqDQ=="/>
         </item>
-        <item>
-            <title>0.1.0-rc.1</title>
-            <pubDate>Fri, 13 Nov 2026 12:53:17 +0000</pubDate>
-            <link>https://github.com/Hinkolas/inky</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/Hinkolas/inky/releases/tag/v0.1.0-rc.1</sparkle:fullReleaseNotesLink>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>84</sparkle:version>
-            <sparkle:shortVersionString>0.1.0-rc.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<p>Files and contacts are found from the launcher, each with a command of its own, and modules have an index of their own to put what they know into the search: that is the first release candidate.</p>
-<div class="markdown-heading"><h3 class="heading-element">Added</h3><a id="user-content-added" class="anchor" aria-label="Permalink: Added" href="#added"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<ul>
-<li>Search Files, a command with a screen of its own: files and folders by name, with a preview of the selected one and what the Spotlight index knows about it. With nothing typed it lists what you opened lately. A menu, or Tab, narrows it down to folders, documents, images, videos, audio or code. Return opens a file, ⌘↵ shows it in Finder, ⌘C copies it and ⇧⌘C its path. What to search for can be typed along in the search, and the command can be chosen as a fallback.</li>
-<li>Contacts: people and companies from your contacts are found in the search by name, nickname, company or email address. Return opens one in Contacts, ⌘↵ writes an email, and ⌘K lists the rest: message, call, copy. Inky reads your contacts only after you allowed it under Settings → Contacts, keeps them in memory, and writes nothing of them to disk. A contact that has a picture is shown by it.</li>
-<li>Search Contacts, a command with a screen of its own: every contact by name, narrowed down to people, companies or one of your groups in a sidebar, with the numbers, addresses and birthday of the selected one and what can be done with it. Tab goes through the sidebar.</li>
-<li>A search index for what is found without being a command, which modules, and later extensions, write their items to. Such items are ranked with everything else, but do not appear among the commands, and of each source only its best matches are listed.</li>
-</ul>
-<div class="markdown-heading"><h3 class="heading-element">Changed</h3><a id="user-content-changed" class="anchor" aria-label="Permalink: Changed" href="#changed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<ul>
-<li>Files are found by the words of their name in any order: “watcher folder” finds <code>FolderWatcher.swift</code>.</li>
-<li>Looking files up no longer holds the launcher up. Asking Spotlight about the files it found took up to 50 ms a search, during which nothing typed was shown.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.1/Inky-0.1.0-rc.1.zip" length="4025685" type="application/octet-stream" sparkle:edSignature="oqHHyTBy8DOhVkHmyzs703GBw5mgcI14Fo3+3domgB1LEgRATwWS+5TF4X2peOjPeDXBJcvMpkkaC+e/4PPUCQ=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 4bPv9jOsrV7jzuqyYmeKM8ZiKjtL9Yz3SmQT2TP6M4+yQ6kgkyQe4HS2s7mrD3jRmImhPl8BWsjYywqPvTB9Cg==
-length: 8435
+edSignature: 03Tf/kzUovrBbkj2I3eXiVu4pa7BGLyJjGZpFGaHj4Fkm0+tKIE6w0xVveDS0CiEl01Y/6yBQymV1Yht/VylDA==
+length: 7911
 -->
