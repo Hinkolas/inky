@@ -9,7 +9,11 @@ struct TranslationSettings: View {
     let module: TranslationModule
     let navigation: SettingsNavigation
 
-    @State private var availability: [TranslationLanguage: TranslationAvailability] = [:]
+    /// Nil until macOS has said it.
+    @State private var downloaded: Set<TranslationLanguage>?
+    /// The languages that were asked for here. They stay in the list while
+    /// macOS downloads them.
+    @State private var added: [TranslationLanguage] = []
     /// What macOS is asked to download. Its question comes up over this window.
     @State private var download: TranslationSession.Configuration?
 
@@ -25,25 +29,32 @@ struct TranslationSettings: View {
         }
 
         Section {
-            ForEach(sorted) { language in
+            ForEach(listed) { language in
                 LabeledContent(language.name) {
-                    switch availability[language] {
-                    case .ready:
-                        Label("Downloaded", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                    case .needsDownload:
-                        Button("Download…") { ask(for: direction(for: language)) }
-                    case .unsupported:
-                        Text("Not available").foregroundStyle(.secondary)
-                    case nil:
-                        EmptyView()
+                    if let downloaded {
+                        if downloaded.contains(language) {
+                            Label("Downloaded", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Button("Download…") { add(language) }
+                        }
                     }
                 }
             }
+            Menu {
+                ForEach(remaining) { language in
+                    Button(language.name) { add(language) }
+                }
+            } label: {
+                Label("Add Language", systemImage: "plus")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .disabled(downloaded == nil || remaining.isEmpty)
         } header: {
-            Text("Downloads")
+            Text("Languages on this Mac")
         } footer: {
-            Text("macOS translates on your Mac: the text is not sent anywhere. Apple may count how often Inky translates, and between which languages. A language is downloaded once, for all apps. To remove one, open System Settings → General → Language & Region → Translation Languages.")
+            Text("macOS translates on your Mac: the text is not sent anywhere. Apple may count how often Inky translates, and between which languages. A language is downloaded once, for all apps. macOS may list a second one next to it: download the one you want, and what else it needs comes along. To remove a language, open System Settings → General → Language & Region → Translation Languages.")
         }
         .translationTask(download) { session in
             // Turned down is an answer too. The list shows what came of it.
@@ -53,6 +64,7 @@ struct TranslationSettings: View {
         .onChange(of: navigation.download, initial: true) { _, wanted in
             guard let wanted else { return }
             navigation.download = nil
+            added += [wanted.source, wanted.target]
             ask(for: wanted)
         }
         // Downloads go on, and are removed, outside of Inky.
@@ -64,10 +76,17 @@ struct TranslationSettings: View {
         }
     }
 
-    /// The user's two languages first.
-    private var sorted: [TranslationLanguage] {
-        let pair = preferences.translationPair
-        return [pair.first, pair.second] + module.languages.filter { $0 != pair.first && $0 != pair.second }
+    /// The user's two languages, and then what else is there or on its way.
+    private var listed: [TranslationLanguage] {
+        let own = [preferences.translationPair.first, preferences.translationPair.second]
+        return own + module.languages.filter { language in
+            !own.contains(language) && (downloaded?.contains(language) == true || added.contains(language))
+        }
+    }
+
+    private var remaining: [TranslationLanguage] {
+        let listed = listed
+        return module.languages.filter { !listed.contains($0) }
     }
 
     private func picker(
@@ -89,19 +108,22 @@ struct TranslationSettings: View {
         }
     }
 
-    /// macOS only says whether it can translate from one language into
-    /// another, so each is asked about together with one of the user's.
-    private func direction(for language: TranslationLanguage) -> TranslationDirection {
-        let pair = preferences.translationPair
-        return TranslationDirection(from: language, to: language.base == pair.first.base ? pair.second : pair.first)
+    private func refresh() async {
+        let own = [preferences.translationPair.first, preferences.translationPair.second]
+        if downloaded == nil {
+            // Asking about all of them takes seconds while none is there.
+            let found = await module.translator.downloaded(among: own)
+            guard !Task.isCancelled else { return }
+            downloaded = found
+        }
+        let found = await module.translator.downloaded(among: own + module.languages.filter { !own.contains($0) })
+        guard !Task.isCancelled else { return }
+        if downloaded != found { downloaded = found }
     }
 
-    private func refresh() async {
-        for language in sorted {
-            let found = await module.translator.availability(of: direction(for: language))
-            guard !Task.isCancelled else { return }
-            if availability[language] != found { availability[language] = found }
-        }
+    private func add(_ language: TranslationLanguage) {
+        if !added.contains(language) { added.append(language) }
+        ask(for: preferences.translationPair.download(of: language, having: downloaded ?? []))
     }
 
     private func ask(for direction: TranslationDirection) {

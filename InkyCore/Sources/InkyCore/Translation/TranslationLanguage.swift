@@ -108,6 +108,20 @@ public struct LanguagePair: Hashable, Sendable {
         return LanguagePair(found[0], found[1])
     }
 
+    // MARK: - Downloads
+
+    /// What to ask macOS for to get `language`. It only takes two together,
+    /// so the other is one that is there already, if there is any.
+    public func download(
+        of language: TranslationLanguage,
+        having downloaded: Set<TranslationLanguage>
+    ) -> TranslationDirection {
+        let own = [first, second].filter { $0.base != language.base }
+        let others = downloaded.filter { $0.base != language.base }.sorted { $0.id < $1.id }
+        let other = own.first(where: downloaded.contains) ?? others.first ?? own[0]
+        return TranslationDirection(from: language, to: other)
+    }
+
     // MARK: - Direction
 
     /// Which way to translate `text`. `source` and `target` are what the

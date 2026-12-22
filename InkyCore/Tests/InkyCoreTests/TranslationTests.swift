@@ -52,6 +52,49 @@ private final class StubTranslator: Translator {
     }
 }
 
+@Suite @MainActor struct TranslationDownloadTests {
+    private let translator = StubTranslator()
+
+    private func downloaded() async -> Set<String> {
+        // As the settings ask: the user's two first.
+        let own = [english, german]
+        let all = own + TranslationLanguage.known.filter { !own.contains($0) }
+        return Set(await translator.downloaded(among: all).map(\.id))
+    }
+
+    @Test(arguments: [
+        [],
+        ["en", "de"],
+        ["en", "de", "tr"],
+        // One of the user's two, or neither.
+        ["de", "tr"],
+        ["fr", "tr", "zh-Hant"],
+        ["en", "pt", "pt-PT"],
+    ] as [Set<String>])
+    func whatIsThereIsFound(installed: Set<String>) async {
+        translator.installed = installed
+        #expect(await downloaded() == installed)
+    }
+
+    @Test(arguments: [
+        // With one of the user's two that is there.
+        ("tr", ["en", "de"], "en"),
+        ("tr", ["de", "fr"], "de"),
+        // With any other that is.
+        ("tr", ["es", "fr"], "es"),
+        ("en", ["de"], "de"),
+        ("en", ["fr", "tr"], "fr"),
+        // There is none to ask with.
+        ("tr", [], "en"),
+        ("en", [], "de"),
+    ] as [(String, Set<String>, String)])
+    func aLanguageIsAskedForWithOneThatIsThere(language: String, installed: Set<String>, other: String) {
+        let direction = LanguagePair(english, german)
+            .download(of: TranslationLanguage(language), having: Set(installed.map(TranslationLanguage.init)))
+        #expect([direction.source.id, direction.target.id] == [language, other])
+    }
+}
+
 @Suite struct TranslationDirectionTests {
     private let pair = LanguagePair(german, english)
 
