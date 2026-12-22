@@ -96,6 +96,10 @@ public struct Action: Identifiable, Sendable {
     /// Whether the action destroys something, such as deleting it. It is
     /// drawn in red, and listed last.
     public var isDestructive: Bool
+    /// Whether the action shows something else each time, such as what is
+    /// selected right now. Its hotkey then never opens the launcher again as
+    /// it was left.
+    public var startsAnew: Bool
     public var perform: Handler
 
     public init(
@@ -106,6 +110,7 @@ public struct Action: Identifiable, Sendable {
         usesArguments: Bool = false,
         confirmation: Confirmation? = nil,
         isDestructive: Bool = false,
+        startsAnew: Bool = false,
         perform: @escaping Handler
     ) {
         self.title = title
@@ -115,6 +120,7 @@ public struct Action: Identifiable, Sendable {
         self.usesArguments = usesArguments
         self.confirmation = confirmation
         self.isDestructive = isDestructive
+        self.startsAnew = startsAnew
         self.perform = perform
     }
 

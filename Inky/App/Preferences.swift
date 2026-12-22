@@ -72,6 +72,7 @@ final class Preferences {
     @ObservationIgnored var onExchangeRateSourceChange: (() -> Void)?
     @ObservationIgnored var onPixelsPerRemChange: (() -> Void)?
     @ObservationIgnored var onColorPickFormatChange: (() -> Void)?
+    @ObservationIgnored var onTranslationPairChange: (() -> Void)?
     @ObservationIgnored var onClipboardRetentionChange: (() -> Void)?
     @ObservationIgnored var onClipboardConcealedChange: (() -> Void)?
     @ObservationIgnored var onHistoryLimitChange: (() -> Void)?
@@ -164,6 +165,14 @@ final class Preferences {
         }
     }
 
+    /// The two languages Translate goes back and forth between.
+    var translationPair: LanguagePair {
+        didSet {
+            defaults.set([translationPair.first.id, translationPair.second.id], forKey: Key.translationLanguages)
+            onTranslationPairChange?()
+        }
+    }
+
     var fileSearchLimit: Int {
         didSet { defaults.set(fileSearchLimit, forKey: Key.fileSearchLimit) }
     }
@@ -235,6 +244,10 @@ final class Preferences {
         let pixels = defaults.integer(forKey: Key.pixelsPerRem)
         pixelsPerRem = Self.pixelsPerRemRange.contains(pixels) ? pixels : 16
         colorPickFormat = defaults.string(forKey: Key.colorPickFormat).flatMap(ColorValue.Format.init(rawValue:)) ?? .hex
+        let languages = (defaults.stringArray(forKey: Key.translationLanguages) ?? []).map(TranslationLanguage.init)
+        translationPair = languages.count == 2
+            ? LanguagePair(languages[0], languages[1])
+            : .suggested(preferred: Locale.preferredLanguages, region: Locale.current.region?.identifier)
         fileSearchLimit = defaults.integer(forKey: Key.fileSearchLimit)
         clipboardRetention = defaults.string(forKey: Key.clipboardRetention).flatMap(ClipboardRetention.init) ?? .threeMonths
         clipboardPastes = defaults.bool(forKey: Key.clipboardPastes)
@@ -286,6 +299,7 @@ final class Preferences {
         static let exchangeRateSource = "exchangeRateSource"
         static let pixelsPerRem = "pixelsPerRem"
         static let colorPickFormat = "colorPickFormat"
+        static let translationLanguages = "translationLanguages"
         static let fileSearchLimit = "fileSearchLimit"
         static let clipboardRetention = "clipboardRetention"
         static let clipboardPastes = "clipboardPastes"

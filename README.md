@@ -62,6 +62,12 @@ pre-release you downloaded starts on Beta.
 - **Color.** Type `#ff6363` or `oklch(0.7 0.19 23)` to see a color and copy
   it written another way, from hex and HSL to a color in Swift. Pick Color
   copies a color from anywhere on your screen.
+- **Translate.** `good morning in german` is answered right in the search.
+  Translate opens a screen for longer texts, and Translate Selection, with a
+  hotkey of its own, opens it with what you selected in another app: Return
+  copies the translation, ⌘↵ pastes it over the selection. Inky goes back and
+  forth between two languages you choose. macOS does the translating, on your
+  Mac, once it has downloaded the languages under Settings → Translate.
 - **Browser.** Type a web address, such as `amazon.com` or `localhost:3000`,
   and Return opens it in your browser.
 - **Uninstall applications.** Remove an app together with what it left in your
@@ -111,6 +117,10 @@ Inky goes online for three things, and each can be turned off in Settings:
 - **Updates:** once a day it reads the list of releases from
   `getinky.dev/appcast.xml`, and installs only updates signed with Inky's
   release key.
+
+What you translate is translated by macOS on your Mac, and the text is not
+sent anywhere. macOS downloads the languages from Apple once you ask for them,
+and Apple may collect which app translates between which languages.
 
 Everything else stays on your Mac: your quicklinks, settings, usage and the
 searches Inky remembers as readable JSON in
@@ -222,6 +232,10 @@ the settings' list of all commands is narrowed down to),
 at a step), `--quicklinks`, `--new-quicklink`, `--uninstall [application]`,
 `--clipboard [filter]`, `--clipboard-samples` (fill an empty history with
 made-up copies, with `--data` only), `--appearance light|dark`,
+`--translate [text]`, `--translator samples|missing|apple` (made-up
+translations, which a run with `--data` has anyway, none for want of the
+languages, or those of macOS), `--selection <text>` (what a run with `--data`
+finds selected),
 `--backdrop light|dark` (a stand-in wallpaper behind a quiet launcher, to see
 the translucency), `--data <folder>` (keep quicklinks, usage and the clipboard
 history there instead of in your own, with a pasteboard to itself and without

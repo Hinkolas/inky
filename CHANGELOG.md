@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Translate, a command with a screen of its own: what is typed is translated
+  below as you type. Inky recognizes the language and goes back and forth
+  between two that are chosen under Settings → Translate; the menus choose any
+  other. Return copies the translation, ⌘↵ pastes it into the app you are in,
+  and Tab turns the languages around. It can be a fallback command.
+- Translate Selection, a command that opens Translate with the text selected
+  in another app. It needs Accessibility access, as pasting does.
+- Translations in the search: `good morning in german`,
+  `rechnung to english` or `gift from german to french`.
+- macOS does the translating, on this Mac and without an account. It downloads
+  a language once, from Settings → Translate.
+
 ## 0.1.0-rc.3 — 2026-11-24
 
 The panes of System Settings are found from the search, and Inky says when

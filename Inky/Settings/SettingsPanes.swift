@@ -508,6 +508,10 @@ struct ModulePane: View {
                     "#fa32fa in rgb", "rgb(255, 0, 0) to hsl",
                 ])
                 ColorPickSettings(preferences: preferences)
+            case TranslationModule.moduleID:
+                // First what the launcher sends the user here for.
+                TranslationSettings(preferences: preferences, module: context.translation)
+                Examples(["good morning in german", "rechnung to english", "gift from german to french"])
             case "browser":
                 Examples([
                     "amazon.com", "github.com/hinkolas/inky", "localhost:3000", "https://example.com/page?id=1",

@@ -16,6 +16,7 @@ final class LauncherModel {
         case clipboard(ClipboardBrowser)
         case files(FileBrowser)
         case contacts(ContactBrowser)
+        case translate(TranslationDraft)
     }
 
     /// A field that can be typed into.
@@ -28,6 +29,8 @@ final class LauncherModel {
         case quicklinkLink
         /// The name of the entry of the clipboard history that is being renamed.
         case clipName
+        /// The text that is to be translated.
+        case translation
     }
 
     struct MenuSection: Identifiable {
@@ -62,6 +65,10 @@ final class LauncherModel {
     @ObservationIgnored var contactsModule: ContactsModule?
     /// Shows the settings of the contacts, where Inky asks to read them.
     @ObservationIgnored var configureContacts: () -> Void = {}
+    /// What translates, for its screen.
+    @ObservationIgnored var translationModule: TranslationModule?
+    /// Shows the settings where languages are downloaded.
+    @ObservationIgnored var downloadLanguages: () -> Void = {}
     @ObservationIgnored var openSettings: () -> Void = {}
     @ObservationIgnored var configureFallbacks: () -> Void = {}
     /// Shows a command in the settings, where it gets a hotkey.
@@ -167,6 +174,10 @@ final class LauncherModel {
         case .uninstallBrowser(let browser): browser.reload()
         case .files(let browser): browser.reload()
         case .contacts(let browser): browser.reload()
+        case .translate(let draft):
+            // The settings may have been where it was put away for.
+            if let translationModule { draft.pair = translationModule.pair }
+            draft.retry()
         case nil, .quicklinks, .quicklinkEditor, .uninstall: break
         }
     }
@@ -334,6 +345,7 @@ final class LauncherModel {
         // It lists what goes with an application. There is nothing to type.
         case .uninstall: nil
         case .clipboard(let browser): browser.renaming == nil ? .filter : .clipName
+        case .translate: .translation
         }
     }
 
@@ -878,7 +890,7 @@ final class LauncherModel {
     }
 
     /// The application the user was in, which is where pasting goes.
-    private var pasteTarget: String? {
+    var pasteTarget: String? {
         frontmostPID.flatMap { NSRunningApplication(processIdentifier: $0)?.localizedName }
     }
 
@@ -973,23 +985,28 @@ final class LauncherModel {
                 report(error)
                 return
             }
-            guard pressesKeys, let target else {
-                dismiss()
-                return
-            }
-            guard KeyboardPaste.isAllowed else {
-                // It is on the clipboard, to be pasted by hand this once.
-                showToast("Copied. To paste for you, Inky needs Accessibility access.")
-                KeyboardPaste.requestAccess()
-                return
-            }
-            dismissThen {
-                // A moment for the application to take the keyboard back.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
-                    // Another application came forward: it stays on the
-                    // clipboard, to be pasted by hand where it belongs.
-                    if !KeyboardPaste.paste(into: target) { NSSound.beep() }
-                }
+            pressPaste(into: target)
+        }
+    }
+
+    /// Closes, and presses ⌘V in the application the user was in.
+    private func pressPaste(into target: pid_t?) {
+        guard pressesKeys, let target else {
+            dismiss()
+            return
+        }
+        guard KeyboardPaste.isAllowed else {
+            // It is on the clipboard, to be pasted by hand this once.
+            showToast("Copied. To paste for you, Inky needs Accessibility access.")
+            KeyboardPaste.requestAccess()
+            return
+        }
+        dismissThen {
+            // A moment for the application to take the keyboard back.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
+                // Another application came forward: it stays on the
+                // clipboard, to be pasted by hand where it belongs.
+                if !KeyboardPaste.paste(into: target) { NSSound.beep() }
             }
         }
     }
@@ -1099,6 +1116,60 @@ final class LauncherModel {
         actions(for: contact).first?.run()
     }
 
+    // MARK: - Translate
+
+    /// Shows the Translate screen, with `text` in it if there is any.
+    func showTranslate(_ text: String = "", from source: TranslationLanguage? = nil, to target: TranslationLanguage? = nil) {
+        guard let translationModule else { return }
+        let draft = TranslationDraft(
+            text: text.trimmingCharacters(in: .whitespacesAndNewlines),
+            from: source, to: target, pair: translationModule.pair, translator: translationModule.translator
+        )
+        if case .translate = route {
+            // Asked for with nothing new to translate, it stays as it is.
+            guard !draft.text.isEmpty else { return }
+            routes[routes.count - 1] = .translate(draft)
+            focusDefault()
+        } else {
+            push(.translate(draft))
+        }
+    }
+
+    /// Copies the translation, once it is there, and closes. `pasting` also
+    /// pastes it into the application the user was in, over what is selected.
+    private func useTranslation(of draft: TranslationDraft, pasting: Bool) {
+        if case .needsDownload = draft.problem {
+            downloadLanguages()
+            return
+        }
+        let target = frontmostPID
+        Task {
+            guard let translation = await draft.finished() else { return }
+            // Left while it was still being translated: not wanted anymore.
+            guard isVisible(), case .translate(let current) = route, current === draft else { return }
+            Pasteboard.copy(translation)
+            if pasting { pressPaste(into: target) } else { dismiss() }
+        }
+    }
+
+    private func handleKey(_ key: String, _ modifiers: KeyShortcut.Modifiers, in draft: TranslationDraft, _ event: NSEvent) -> Bool {
+        let editor = event.window?.firstResponder as? NSTextView
+        switch (key, modifiers) {
+        case ("return", []): useTranslation(of: draft, pasting: false)
+        case ("return", .command): useTranslation(of: draft, pasting: true)
+        case ("return", .shift): editor?.insertNewlineIgnoringFieldEditor(nil)
+        case ("tab", []), ("tab", .shift): draft.swap()
+        case ("c", .command):
+            // What is selected in the text is what ⌘C means there.
+            if let editor, editor.selectedRange().length > 0 { return false }
+            useTranslation(of: draft, pasting: false)
+        case ("escape", []):
+            if draft.text.isEmpty { popRoute() } else { draft.text = "" }
+        default: return false
+        }
+        return true
+    }
+
     // MARK: - Keyboard
 
     /// Handles a key press before the focused text field sees it.
@@ -1147,6 +1218,8 @@ final class LauncherModel {
             return handleKey(key, modifiers, in: browser, event)
         case .contacts(let browser):
             return handleKey(key, modifiers, in: browser)
+        case .translate(let draft):
+            return handleKey(key, modifiers, in: draft, event)
         }
     }
 

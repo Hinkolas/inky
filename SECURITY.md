@@ -50,6 +50,9 @@ version before reporting a problem that may already have been fixed.
   names, nicknames, companies, email addresses and phone numbers. They are
   held in memory while Inky runs and are not written to disk. Switching
   Contacts off, or refusing access, forgets them.
+- Translate Selection reads the selected text only when it is run. Inky does
+  not keep what is typed or selected on the Translate screen. A translation
+  asked for in the search is kept like any other search.
 - Search Files reads the selected file to show it. In Desktop, Documents and
   Downloads, macOS asks first. The list and the details come from the
   Spotlight index.
@@ -71,6 +74,11 @@ services can be disabled in Settings:
   cannot reliably be recognized. Disable website icons for sensitive domains.
 - Currency rates: the same ECB reference-rate file is fetched for all users;
   the amount and currencies you type are not sent. Cached rates may be old.
+- Translations are made by macOS, with Apple's Translation framework, on the
+  device. The text is not sent anywhere. Languages are downloaded by macOS,
+  from Apple, after it has asked. Apple states that it may collect usage and
+  performance metrics, with the app's bundle identifier and the two languages
+  but without the text. Switching Translate off in Settings stops its use.
 - Updates: downloaded builds fetch the update feed from GitHub Pages
   (`getinky.dev/appcast.xml`) about once a day, through Sparkle,
   without its optional system profile. The chosen update channel decides
