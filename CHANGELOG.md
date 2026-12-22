@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.4 — 2026-12-22
+
+Text is translated from the search and on a screen of its own, by macOS and
+on this Mac: that is the fourth release candidate.
 
 ### Added
 
