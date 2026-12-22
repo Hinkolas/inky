@@ -41,20 +41,24 @@ struct TranslationSettings: View {
                     }
                 }
             }
-            Menu {
-                ForEach(remaining) { language in
-                    Button(language.name) { add(language) }
+            HStack {
+                Menu {
+                    ForEach(remaining) { language in
+                        Button(language.name) { add(language) }
+                    }
+                } label: {
+                    Label("Add Language", systemImage: "plus")
                 }
-            } label: {
-                Label("Add Language", systemImage: "plus")
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .disabled(downloaded == nil || remaining.isEmpty)
+                Spacer()
+                Button("Manage in System Settings…") { manage() }
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .disabled(downloaded == nil || remaining.isEmpty)
         } header: {
             Text("Languages on this Mac")
         } footer: {
-            Text("macOS translates on your Mac: the text is not sent anywhere. Apple may count how often Inky translates, and between which languages. A language is downloaded once, for all apps. macOS may list a second one next to it: download the one you want, and what else it needs comes along. To remove a language, open System Settings → General → Language & Region → Translation Languages.")
+            Text("macOS translates on your Mac: the text is not sent anywhere. Apple may count how often Inky translates, and between which languages. A language is downloaded once, for all apps. macOS may list a second one next to it: download the one you want, and what else it needs comes along. Languages are removed in System Settings.")
         }
         .translationTask(download) { session in
             // Turned down is an answer too. The list shows what came of it.
@@ -124,6 +128,14 @@ struct TranslationSettings: View {
     private func add(_ language: TranslationLanguage) {
         if !added.contains(language) { added.append(language) }
         ask(for: preferences.translationPair.download(of: language, having: downloaded ?? []))
+    }
+
+    /// Opens the list of System Settings that languages are removed in: an
+    /// app cannot remove them. The sheet of macOS links to it the same way.
+    private func manage() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension?translation") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     private func ask(for direction: TranslationDirection) {
