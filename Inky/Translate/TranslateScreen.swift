@@ -20,6 +20,7 @@ struct TranslateScreen: View {
         KeyHintBar {
             if !draft.missing.isEmpty {
                 KeyHint(["↵"], title: "Download")
+                KeyHint(["⌘", ","], title: "Settings")
                 KeyHint(["esc"], title: "Back")
             } else {
                 // With something in the way, there is nothing to copy.

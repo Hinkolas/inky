@@ -103,7 +103,7 @@ pre-release you downloaded starts on Beta.
 | ⇥ | Jump to a quicklink's arguments |
 | ⌃⇧⌘D | Disable the selected command |
 | ⎋ | Clear, go back, or close |
-| ⌘, | Settings |
+| ⌘, | Settings, right at those of the command that is open |
 
 ## Privacy
 

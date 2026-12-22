@@ -389,7 +389,7 @@ enum DebugLaunch {
                 }
             }
             try? await Task.sleep(for: .milliseconds(300))
-            FileHandle.standardError.write(Data((context.launcher.debugState + "\n").utf8))
+            FileHandle.standardError.write(Data((context.launcher.debugState + " settings=\(context.debugSettingsPane)\n").utf8))
         }
     }
 }

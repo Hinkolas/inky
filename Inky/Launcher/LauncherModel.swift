@@ -69,7 +69,8 @@ final class LauncherModel {
     @ObservationIgnored var translationModule: TranslationModule?
     /// Has macOS download the languages of a direction, from the settings.
     @ObservationIgnored var downloadLanguages: (TranslationDirection) -> Void = { _ in }
-    @ObservationIgnored var openSettings: () -> Void = {}
+    /// Shows a pane of the settings: "general", or a module's.
+    @ObservationIgnored var openSettings: (_ pane: String) -> Void = { _ in }
     @ObservationIgnored var configureFallbacks: () -> Void = {}
     /// Shows a command in the settings, where it gets a hotkey.
     @ObservationIgnored var configureCommand: (ResultItem) -> Void = { _ in }
@@ -652,7 +653,7 @@ final class LauncherModel {
             self?.configureFallbacks()
         })
         general.append(CommandAction(title: "Inky Settings", symbol: "gearshape", shortcut: KeyShortcut(",")) { [weak self] in
-            self?.openSettings()
+            self?.openSettings("general")
         })
         sections.append(MenuSection(title: "Inky", actions: general))
         return sections
@@ -1179,6 +1180,23 @@ final class LauncherModel {
         return true
     }
 
+    // MARK: - Settings
+
+    /// The settings of what is showing: those of the module a command's
+    /// screen belongs to. The search is all of Inky, whatever is selected
+    /// in it.
+    private var settingsPane: String {
+        switch route {
+        case nil: "general"
+        case .quicklinks, .quicklinkEditor: "quicklinks"
+        case .uninstallBrowser, .uninstall: "applications"
+        case .clipboard: "clipboard"
+        case .files: "files"
+        case .contacts: ContactsModule.moduleID
+        case .translate: TranslationModule.moduleID
+        }
+    }
+
     // MARK: - Keyboard
 
     /// Handles a key press before the focused text field sees it.
@@ -1192,7 +1210,7 @@ final class LauncherModel {
             dismiss()
             return true
         case (",", .command):
-            openSettings()
+            openSettings(settingsPane)
             return true
         default:
             break

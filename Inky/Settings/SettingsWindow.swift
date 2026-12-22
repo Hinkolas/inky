@@ -50,6 +50,10 @@ final class SettingsWindowController: NSWindowController {
         fatalError("init(coder:) is not supported")
     }
 
+    #if DEBUG
+    var debugPane: String { "\(navigation.pane)" }
+    #endif
+
     /// `pane` is "general", "commands", "fallbacks", "about" or a module id.
     /// `search` is what the list of all commands is narrowed down to.
     /// `download` is what macOS is asked to download for translating.

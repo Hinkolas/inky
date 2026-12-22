@@ -196,11 +196,16 @@ final class AppContext {
             showSettings(pane: translation.id, download: direction, closingLauncher: false)
         }
         launcher.model.configureContacts = { [unowned self] in showSettings(pane: contacts.id) }
-        launcher.model.openSettings = { [unowned self] in showSettings() }
+        launcher.model.openSettings = { [unowned self] pane in
+            // A text or a quicklink that is being written is still there
+            // afterwards.
+            launcher.hide(resumable: true)
+            showSettings(pane: pane, closingLauncher: false)
+        }
         launcher.model.configureFallbacks = { [unowned self] in showSettings(pane: "fallbacks") }
         launcher.model.configureCommand = { [unowned self] item in showSettings(pane: "commands", search: item.title) }
 
-        commands.openSettings = { [unowned self] in showSettings() }
+        commands.openSettings = { [unowned self] in showSettings(pane: "general") }
         if Updates.isSupported {
             commands.checkForUpdates = { [updates] in updates.check() }
         }
@@ -279,11 +284,20 @@ final class AppContext {
         activating: Bool = true
     ) {
         if closingLauncher { launcher.hide() }
+        #if DEBUG
+        // Whatever asked for it, a quiet run comes in front of nothing.
+        let activating = activating && !DebugLaunch.isQuiet
+        #endif
         if settingsWindow == nil {
             settingsWindow = SettingsWindowController(context: self)
         }
         settingsWindow?.show(pane: pane, search: search, download: download, activating: activating)
     }
+
+    #if DEBUG
+    /// The pane the settings show, for the state a run prints.
+    var debugSettingsPane: String { settingsWindow?.debugPane ?? "none" }
+    #endif
 
     /// Shows the welcome window. Once it closes, it is not shown by itself again.
     func showOnboarding(step: OnboardingStep? = nil, activating: Bool = true) {
