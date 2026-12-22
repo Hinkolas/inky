@@ -16,6 +16,14 @@
 - macOS does the translating, on this Mac and without an account. It downloads
   a language once, from Settings → Translate.
 
+### Changed
+
+- ⌘, in a command's screen opens the settings of that command: in the
+  clipboard history those of the clipboard history. In the search it opens
+  General, where before it opened the page that was last looked at.
+- ⌘, puts the launcher away as it is, so that a quicklink that was being
+  written is still there when the launcher opens again.
+
 ## 0.1.0-rc.3 — 2026-11-24
 
 The panes of System Settings are found from the search, and Inky says when
