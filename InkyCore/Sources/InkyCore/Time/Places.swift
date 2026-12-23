@@ -90,7 +90,7 @@ struct PlaceIndex: Sendable {
             add(Place(name: name, timeZone: zone), as: name)
         }
 
-        for (abbreviation, identifier) in TimeZone.abbreviationDictionary.sorted(by: { $0.key < $1.key }) {
+        for (abbreviation, identifier) in Self.abbreviations {
             guard let zone = TimeZone(identifier: identifier) else { continue }
             add(Place(name: abbreviation, timeZone: zone), as: abbreviation)
         }
@@ -152,6 +152,62 @@ struct PlaceIndex: Sendable {
         ("Mailand", "Milan"), ("Neapel", "Naples"), ("Florenz", "Florence"), ("Prag", "Prague"),
         ("Warschau", "Warsaw"), ("Moskau", "Moscow"), ("Lissabon", "Lisbon"), ("Kopenhagen", "Copenhagen"),
         ("Athen", "Athens"), ("Tokio", "Tokyo"), ("Kairo", "Cairo"), ("Neu Delhi", "New Delhi"),
+    ]
+
+    /// What time zones are called for short, and where each is looked up.
+    ///
+    /// The list is Inky's own: that of macOS has no "ET", "PT" or "AEST", and
+    /// may differ from one version to the next. Only the names are kept here.
+    /// How far a zone is from Greenwich, and when its clocks change, macOS
+    /// knows.
+    ///
+    /// An abbreviation stands for the time people keep there now, so "EST" is
+    /// New York's time in summer too. Of those that mean several zones, the
+    /// one that is most likely meant has it. "AT", for Atlantic Time, is left
+    /// out, as it is a word in "tomorrow at 9am".
+    static let abbreviations: [(abbreviation: String, identifier: String)] = [
+        // North America
+        ("ET", "America/New_York"), ("EST", "America/New_York"), ("EDT", "America/New_York"),
+        // Also China and Cuba.
+        ("CT", "America/Chicago"), ("CST", "America/Chicago"), ("CDT", "America/Chicago"),
+        // Arizona, which has no summer time, is found as "Phoenix".
+        ("MT", "America/Denver"), ("MST", "America/Denver"), ("MDT", "America/Denver"),
+        ("PT", "America/Los_Angeles"), ("PST", "America/Los_Angeles"), ("PDT", "America/Los_Angeles"),
+        ("AKT", "America/Juneau"), ("AKST", "America/Juneau"), ("AKDT", "America/Juneau"),
+        ("HST", "Pacific/Honolulu"),
+        // Also Arabia.
+        ("AST", "America/Halifax"), ("ADT", "America/Halifax"),
+        ("NST", "America/St_Johns"), ("NDT", "America/St_Johns"),
+
+        // South America
+        ("ART", "America/Argentina/Buenos_Aires"), ("BRT", "America/Sao_Paulo"), ("BRST", "America/Sao_Paulo"),
+        ("CLT", "America/Santiago"), ("CLST", "America/Santiago"), ("COT", "America/Bogota"),
+        ("PET", "America/Lima"), ("UYT", "America/Montevideo"), ("VET", "America/Caracas"),
+
+        // Europe, with the German names
+        ("WET", "Europe/Lisbon"), ("WEST", "Europe/Lisbon"),
+        // Also Bangladesh.
+        ("BST", "Europe/London"),
+        ("CET", "Europe/Paris"), ("CEST", "Europe/Paris"), ("MEZ", "Europe/Berlin"), ("MESZ", "Europe/Berlin"),
+        ("EET", "Europe/Athens"), ("EEST", "Europe/Athens"), ("OEZ", "Europe/Athens"), ("OESZ", "Europe/Athens"),
+        ("MSK", "Europe/Moscow"), ("MSD", "Europe/Moscow"), ("TRT", "Europe/Istanbul"),
+
+        // Africa
+        ("WAT", "Africa/Lagos"), ("CAT", "Africa/Harare"), ("EAT", "Africa/Addis_Ababa"), ("SAST", "Africa/Johannesburg"),
+
+        // Asia
+        ("IDT", "Asia/Jerusalem"), ("IRST", "Asia/Tehran"), ("GST", "Asia/Dubai"), ("PKT", "Asia/Karachi"),
+        // Also Israel and Ireland.
+        ("IST", "Asia/Kolkata"),
+        ("NPT", "Asia/Kathmandu"), ("BDT", "Asia/Dhaka"), ("ICT", "Asia/Bangkok"),
+        ("WIB", "Asia/Jakarta"), ("WITA", "Asia/Makassar"), ("WIT", "Asia/Jayapura"),
+        ("MYT", "Asia/Kuala_Lumpur"), ("SGT", "Asia/Singapore"), ("HKT", "Asia/Hong_Kong"), ("PHT", "Asia/Manila"),
+        ("JST", "Asia/Tokyo"), ("KST", "Asia/Seoul"),
+
+        // Australia and New Zealand
+        ("AWST", "Australia/Perth"), ("ACST", "Australia/Adelaide"), ("ACDT", "Australia/Adelaide"),
+        ("AET", "Australia/Sydney"), ("AEST", "Australia/Sydney"), ("AEDT", "Australia/Sydney"),
+        ("NZT", "Pacific/Auckland"), ("NZST", "Pacific/Auckland"), ("NZDT", "Pacific/Auckland"),
     ]
 
     private static let countryAliases: [String: [String]] = [

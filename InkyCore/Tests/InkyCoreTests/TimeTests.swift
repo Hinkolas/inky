@@ -106,6 +106,12 @@ import Testing
         ("tomorrow at 9am tokyo", "1:00 | Local time · Tomorrow · UTC+1"),
         ("tomorrow 9am in tokyo", "17:00 | Tokyo, Japan · Tomorrow · UTC+9"),
         ("5 august at 17:00 in sf", "8:00 | San Francisco, United States · Thu, 5 Aug 2027 · UTC-7"),
+        // As announcements have it, in winter and in summer.
+        ("5pm ET", "23:00 | Local time · Today · UTC+1"),
+        ("5pm et in berlin", "23:00 | Berlin, Germany · Today · UTC+1"),
+        ("5pm PT to ET", "20:00 | ET · Today · UTC-5"),
+        ("5 august at 5pm et", "23:00 | Local time · Thu, 5 Aug 2027 · UTC+2"),
+        ("5 august at 5pm mst", "1:00 | Local time · Fri, 6 Aug 2027 · UTC+2"),
     ])
     func turnsATimeIntoAnothersTime(input: String, expected: String) {
         #expect(answer(input) == expected)
@@ -251,6 +257,23 @@ import Testing
         for alias in PlaceIndex.aliases {
             #expect(zone(alias.alias) == zone(alias.city) && zone(alias.city) != nil, "\(alias.alias) → \(alias.city)")
         }
+    }
+
+    @Test func everyAbbreviationIsAZone() {
+        let places = PlaceIndex.shared
+        for (abbreviation, identifier) in PlaceIndex.abbreviations {
+            // One that is missing is a zone macOS does not know, one with
+            // another zone is listed twice or is also the name of a city.
+            let match = Lexer().tokens(of: abbreviation).flatMap { places.match($0, at: 0, before: $0.count) }
+            #expect(match?.place == TimeZone(identifier: identifier).map { Place(name: abbreviation, timeZone: $0) }, "\(abbreviation)")
+        }
+    }
+
+    /// Pints and carats are "pt" and "ct" too.
+    @Test(arguments: ["5 pt in ml", "5 ct in g", "5pt to l"])
+    func leavesUnitsNamedLikeAZoneToTheCalculator(input: String) {
+        #expect(calculator.result(input, now: now) == nil)
+        #expect(Calculator(locale: Self.locale).calculate(input) != nil)
     }
 
     @Test func theModuleAnswers() async {
