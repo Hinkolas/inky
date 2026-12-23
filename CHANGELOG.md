@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- More time zones by their abbreviation, such as ET, CT, MT, PT, AEST, SAST
+  and MEZ: `5pm ET in berlin`.
+
+### Fixed
+
+- MST is the time in Denver, with summer time, as EST is that in New York. It
+  was the time in Phoenix. WIT is the time in the east of Indonesia, not that
+  in Jakarta.
+
 ## 0.1.0-rc.4 — 2026-12-22
 
 Text is translated from the search and on a screen of its own, by macOS and
