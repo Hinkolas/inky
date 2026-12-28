@@ -264,8 +264,8 @@ struct CommandsPane: View {
                         count: group.count,
                         isExpanded: group.count == 0 ? nil : isExpanded,
                         isEnabled: hasSwitch ? Binding(
-                            get: { context.preferences.isEnabled(group.id) },
-                            set: { context.preferences.setEnabled(group.id, $0) }
+                            get: { context.preferences.isInUse(group.id) },
+                            set: { context.setInUse(group.id, $0) }
                         ) : nil
                     ) {
                         if toggled.contains(group.id) {

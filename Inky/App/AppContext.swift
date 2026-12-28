@@ -15,6 +15,7 @@ final class AppContext {
     let fileModule = FileModule()
     let contacts: ContactsModule
     let translation: TranslationModule
+    let weather: WeatherModule
     let updates = Updates()
 
     /// Called when the commands that can be run, or their hotkeys, may have
@@ -48,6 +49,8 @@ final class AppContext {
             ? ContactsModule()
             : ContactsModule(reader: ContactSamples(access: DebugLaunch.contactsAccess))
         let translator = DebugLaunch.translator
+        // And weather that is made up, so that no one is asked for it.
+        weather = DebugLaunch.dataDirectory == nil ? WeatherModule() : WeatherModule(service: WeatherSamples())
         #else
         let directory = AppSupport.directory
         let caches = AppSupport.cacheDirectory
@@ -55,6 +58,7 @@ final class AppContext {
         let pasteboard = NSPasteboard.general
         contacts = ContactsModule()
         let translator = AppleTranslator()
+        weather = WeatherModule()
         #endif
         translation = TranslationModule(translator: translator, pair: preferences.translationPair)
         #if DEBUG
@@ -155,6 +159,7 @@ final class AppContext {
                 contacts,
                 calculator,
                 TimeModule(),
+                weather,
                 color,
                 translation,
                 browser,
@@ -231,11 +236,27 @@ final class AppContext {
             launcher.model.showTranslate(text, from: source, to: target)
         }
         translation.onDownload = { [unowned self] direction in launcher.model.downloadLanguages(direction) }
+        weather.onAskToAllow = { [unowned self] in
+            let question = launcher.model.query
+            launcher.hide()
+            guard agreeToWeather() else { return }
+            // Right to the answer of what was asked.
+            launcher.show()
+            launcher.model.setQuery(question)
+        }
+        weather.onSwitchOff = { [unowned self] in
+            preferences.setEnabled(weather.id, false)
+            launcher.model.refresh()
+        }
+        weather.onChooseHome = { [unowned self] in launcher.model.openSettings(weather.id) }
+        preferences.onWeatherChange = { [unowned self] in updateWeather() }
+        updateWeather()
         clipboardModule.onClear = { [clipboard] in
             Task { await clipboard.clear() }
         }
         preferences.onModulesChange = { [unowned self] in
             updateClipboardRecording()
+            updateWeather()
             engine.modulesDidChange()
             onCommandsChange()
         }
@@ -260,6 +281,43 @@ final class AppContext {
             clipboard.start()
         } else {
             clipboard.stop()
+        }
+    }
+
+    /// Switches a module on or off, as a switch in a window does. Weather is
+    /// only switched on once the user agreed to where it comes from.
+    func setInUse(_ moduleID: String, _ isOn: Bool) {
+        if isOn, moduleID == weather.id, !agreeToWeather() { return }
+        preferences.setEnabled(moduleID, isOn)
+    }
+
+    /// Whether the user agrees that Open-Meteo is asked for the weather. They
+    /// are asked if they have not said so before.
+    private func agreeToWeather() -> Bool {
+        if preferences.agreesToWeather { return true }
+        #if DEBUG
+        if DebugLaunch.isQuiet {
+            WeatherAgreement.showQuietly()
+            return false
+        }
+        #endif
+        guard WeatherAgreement.ask() else { return false }
+        preferences.agreesToWeather = true
+        return true
+    }
+
+    private func updateWeather() {
+        weather.isAllowed = preferences.isInUse(weather.id)
+        let name = preferences.weatherHome
+        guard !name.isEmpty else {
+            weather.home = nil
+            return
+        }
+        // The list of cities may still have to be read, which Inky does not
+        // wait for as it starts.
+        Task {
+            let home = await Task.detached { Place.city(named: name) }.value
+            if preferences.weatherHome == name { weather.home = home }
         }
     }
 

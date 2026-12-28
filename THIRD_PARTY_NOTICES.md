@@ -14,7 +14,8 @@ describe those terms and the source format.
 
 Inky modifies the dataset using `Scripts/places.swift`: it selects cities with
 at least 100,000 inhabitants and capitals, keeps the largest city for a shared
-name, selects name/country/time-zone fields, and derives country time-zone
+name, selects name/country/time-zone fields and
+coordinates, rounded to a tenth of a degree, and derives country time-zone
 shortcuts from the populations in the input. GeoNames does not endorse Inky.
 The data is supplied without a warranty of accuracy, completeness or timeliness.
 A notice is also included alongside the data in the InkyCore resource bundle.
@@ -185,6 +186,14 @@ in the calculator settings and results. They are reference rates, may be stale,
 and are not trading quotes. See the
 [ECB copyright and disclaimer](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html).
 No live exchange-rate dataset is bundled in the source; test rates are fixtures.
+
+Weather is fetched at runtime from [Open-Meteo.com](https://open-meteo.com/),
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited in the
+weather settings and results. Inky rounds temperatures and puts the weather
+codes into words. The free service is for
+[non-commercial use](https://open-meteo.com/en/terms): an Inky that is sold,
+takes subscriptions or shows advertisements needs a plan of its own. No weather
+data is bundled in releases; test answers are fixtures.
 
 Website icons are fetched at runtime from DuckDuckGo's icon service. Icons and
 trademarks belong to their respective owners and are not covered by Inky's MIT
