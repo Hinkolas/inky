@@ -4,8 +4,10 @@
 //
 // `make places` downloads the file and does this.
 //
-// A line is a city: its name, the code of its country, its time zone, and
-// its name in plain letters where that is not just the name without accents.
+// A line is a city: its name, the code of its country, its time zone, its
+// name in plain letters where that is not just the name without accents, and
+// its latitude and longitude. Those are rounded to a tenth of a degree, about
+// 11 km: enough for the weather, which is all they are for.
 // Cities come largest first, and a name that several share is kept for the
 // largest only. A line that starts with "@" is a country nearly all of whose
 // people live in one time zone: its code and that zone.
@@ -24,6 +26,8 @@ struct City {
     var plain: String
     var country: String
     var zone: String
+    var latitude: Double
+    var longitude: Double
     var population: Int
     var isCapital: Bool
 }
@@ -42,10 +46,12 @@ func key(_ name: String) -> String {
 var cities: [City] = []
 for line in text.split(separator: "\n") {
     let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-    guard fields.count >= 18, let population = Int(fields[14]), !fields[17].isEmpty, !fields[8].isEmpty else { continue }
+    guard fields.count >= 18, let population = Int(fields[14]), !fields[17].isEmpty, !fields[8].isEmpty,
+          let latitude = Double(fields[4]), let longitude = Double(fields[5])
+    else { continue }
     cities.append(City(
         name: fields[1], plain: fields[2], country: fields[8], zone: fields[17],
-        population: population, isCapital: fields[7] == "PPLC"
+        latitude: latitude, longitude: longitude, population: population, isCapital: fields[7] == "PPLC"
     ))
 }
 guard !cities.isEmpty else {
@@ -59,8 +65,11 @@ var taken: Set<String> = []
 for city in cities where city.population >= minimumPopulation || city.isCapital {
     guard taken.insert(key(city.name)).inserted else { continue }
     var fields = [city.name, city.country, city.zone]
-    if key(city.plain) != key(city.name), taken.insert(key(city.plain)).inserted {
-        fields.append(city.plain)
+    let hasPlainName = key(city.plain) != key(city.name) && taken.insert(key(city.plain)).inserted
+    fields.append(hasPlainName ? city.plain : "")
+    for degrees in [city.latitude, city.longitude] {
+        // Adding zero makes a "-0.0" plain.
+        fields.append(String((degrees * 10).rounded() / 10 + 0))
     }
     lines.append(fields.joined(separator: "\t"))
 }

@@ -1,14 +1,38 @@
 import Foundation
 
+/// Roughly where a city is, to a tenth of a degree. That is about 11 km.
+public struct Coordinate: Sendable, Hashable {
+    public var latitude: Double
+    public var longitude: Double
+
+    /// Rounds what is more exact. Nil if there is no such place.
+    public init?(latitude: Double, longitude: Double) {
+        guard (-90...90).contains(latitude), (-180...180).contains(longitude) else { return nil }
+        self.latitude = (latitude * 10).rounded() / 10
+        self.longitude = (longitude * 10).rounded() / 10
+    }
+}
+
 /// Somewhere with a time of its own: a city, a country or a time zone.
 public struct Place: Sendable, Hashable {
     /// How it is shown: "Tokyo, Japan".
     public var name: String
     public var timeZone: TimeZone
+    /// Where it is, if it is a city.
+    public var coordinate: Coordinate?
+    /// A city where there is little room: "Tokyo, JP".
+    public var shortName: String
 
-    public init(name: String, timeZone: TimeZone) {
+    public init(name: String, timeZone: TimeZone, coordinate: Coordinate? = nil, shortName: String? = nil) {
         self.name = name
         self.timeZone = timeZone
+        self.coordinate = coordinate
+        self.shortName = shortName ?? name
+    }
+
+    /// The city Inky knows by this name. Nil for a country or a time zone.
+    public static func city(named name: String) -> Place? {
+        PlaceIndex.shared.city(named: name)
     }
 }
 
@@ -63,7 +87,11 @@ struct PlaceIndex: Sendable {
                 countryNames[fields[1]] = .some(locale.localizedString(forRegionCode: fields[1]))
             }
             let country = countryNames[fields[1]] ?? nil
-            let place = Place(name: country.map { "\(fields[0]), \($0)" } ?? fields[0], timeZone: zone)
+            var place = Place(name: country.map { "\(fields[0]), \($0)" } ?? fields[0], timeZone: zone)
+            if fields.count > 5, let latitude = Double(fields[4]), let longitude = Double(fields[5]) {
+                place.coordinate = Coordinate(latitude: latitude, longitude: longitude)
+                place.shortName = "\(fields[0]), \(fields[1])"
+            }
             add(place, as: fields[0])
             if fields.count > 3 { add(place, as: fields[3]) }
         }
@@ -104,6 +132,11 @@ struct PlaceIndex: Sendable {
         guard !key.isEmpty, replacing || places[key] == nil else { return }
         places[key] = place
         longest = max(longest, key.split(separator: " ").count)
+    }
+
+    /// The city that is called just this.
+    func city(named name: String) -> Place? {
+        places[Self.key(name)].flatMap { $0.coordinate == nil ? nil : $0 }
     }
 
     /// The place with the longest name that starts at `index` and ends
