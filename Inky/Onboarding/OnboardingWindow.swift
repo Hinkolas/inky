@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The steps of the welcome window, in order.
 enum OnboardingStep: Int, CaseIterable, Identifiable {
-    case hotkey, features, clipboard, online, ready
+    case hotkey, features, clipboard, weather, online, ready
 
     var id: Self { self }
 
@@ -13,12 +13,14 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
         case .hotkey: "Hotkey"
         case .features: "Features"
         case .clipboard: "Clipboard"
+        case .weather: "Weather"
         case .online: "Online & Startup"
         case .ready: "Ready"
         }
     }
 
-    /// For the debug flag: "hotkey", "features", "clipboard", "online" or "ready".
+    /// For the debug flag: "hotkey", "features", "clipboard", "weather",
+    /// "online" or "ready".
     init?(name: String) {
         guard let step = Self.allCases.first(where: { "\($0)" == name }) else { return nil }
         self = step
@@ -111,6 +113,7 @@ struct OnboardingView: View {
                     case .hotkey: HotkeyStep(context: context)
                     case .features: FeaturesStep(context: context)
                     case .clipboard: ClipboardStep(context: context)
+                    case .weather: WeatherStep(context: context)
                     case .online: OnlineStep(preferences: context.preferences, updates: context.updates)
                     case .ready: ReadyStep(context: context)
                     }
@@ -332,8 +335,8 @@ private struct FeaturesStep: View {
             Section {
                 ForEach(context.engine.modules.filter { $0.id != "inky" }, id: \.id) { module in
                     Toggle(isOn: Binding(
-                        get: { preferences.isEnabled(module.id) },
-                        set: { preferences.setEnabled(module.id, $0) }
+                        get: { preferences.isInUse(module.id) },
+                        set: { context.setInUse(module.id, $0) }
                     )) {
                         HStack(spacing: 10) {
                             IconView(icon: module.info.icon, size: 22)
@@ -345,7 +348,7 @@ private struct FeaturesStep: View {
                 StepHeader(
                     icon: .symbol("square.grid.2x2.fill", tint: .blue),
                     title: "Features",
-                    summary: "Everything is on to begin with. Switch off what you will not use."
+                    summary: "Switch off what you will not use. Only Weather starts out off: it needs your OK first."
                 )
             } footer: {
                 Text("Each feature has its own page in Settings, with more to choose.")
@@ -497,6 +500,40 @@ private struct ClipboardStep: View {
     }
 }
 
+/// Asks whether Open-Meteo may be asked for the weather. The switch is the
+/// agreement: what it is to is right above it.
+private struct WeatherStep: View {
+    let context: AppContext
+
+    var body: some View {
+        let preferences = context.preferences
+        Form {
+            Section {
+                WeatherFacts()
+                    .padding(.vertical, 4)
+                Toggle("I agree, turn on Weather", isOn: Binding(
+                    get: { preferences.isInUse(WeatherModule.moduleID) },
+                    set: { isOn in
+                        if isOn { preferences.agreesToWeather = true }
+                        preferences.setEnabled(WeatherModule.moduleID, isOn)
+                    }
+                ))
+                if preferences.isInUse(WeatherModule.moduleID) {
+                    WeatherHomeField(preferences: preferences)
+                }
+            } header: {
+                StepHeader(
+                    icon: WeatherModule.icon,
+                    title: WeatherModule.title,
+                    summary: "Ask for it as you type, as in “weather in tokyo tomorrow”. It comes from \(OpenMeteo.name), so it stays off unless you agree."
+                )
+            } footer: {
+                WeatherTermsLink()
+            }
+        }
+    }
+}
+
 private struct OnlineStep: View {
     @Bindable var preferences: Preferences
     @Bindable var updates: Updates
@@ -529,7 +566,7 @@ private struct OnlineStep: View {
                 StepHeader(
                     icon: .symbol("globe", tint: .teal),
                     title: "Online & Startup",
-                    summary: "What Inky may ask the internet for, and how it starts. Everything else stays on this Mac."
+                    summary: "What else Inky may ask the internet for, and how it starts. The rest stays on this Mac."
                 )
             }
 
@@ -628,6 +665,9 @@ private struct ReadyStep: View {
         }
         if preferences.isEnabled("time") {
             examples.append(Example(query: "time in tokyo", what: "Ask about times and days"))
+        }
+        if preferences.isInUse(WeatherModule.moduleID) {
+            examples.append(Example(query: "weather in tokyo", what: "See the weather"))
         }
         if preferences.isEnabled(clipboardModuleID),
            context.engine.commandStore.hotkey(for: ClipboardModule.historyID) == nil {

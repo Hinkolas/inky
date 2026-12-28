@@ -156,7 +156,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// so a run neither lists nor reads the user's own files, and the contacts
 /// are made-up ones, so macOS is not asked for the user's. Translations are
 /// made up too, unless `--translator apple` asks for real ones, and what is
-/// selected in the user's application is what `--selection` says.
+/// selected in the user's application is what `--selection` says. So is the
+/// weather. Whether it was agreed to is a setting, which any run can be given
+/// for itself: `-agreesToWeather YES -weatherHome Berlin`. A quiet run shows
+/// the question beneath the desktop and takes no answer.
 ///
 /// Where the keyboard ends up depends on the launcher being the key window,
 /// which a quiet run is not. `--quiet --key` takes the keyboard while still

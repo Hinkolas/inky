@@ -74,6 +74,18 @@ services can be disabled in Settings:
   cannot reliably be recognized. Disable website icons for sensitive domains.
 - Currency rates: the same ECB reference-rate file is fetched for all users;
   the amount and currencies you type are not sent. Cached rates may be old.
+- Weather: off until the user agrees to it, in the welcome window, in Settings
+  or when first asking about the weather. No request is made before that, or
+  while it is switched off. A question about the weather then sends the
+  coordinates of the city, rounded to a tenth of a degree (about 11 km), and its
+  time zone to Open-Meteo (`api.open-meteo.com`), over HTTPS and directly from
+  the Mac, plus ordinary connection metadata: your IP address, and the versions
+  of Inky and macOS that a request names. Neither what was typed nor the day
+  asked about is sent. "weather" on its own sends the home city, if one was
+  chosen; Inky does not use Location Services. Open-Meteo's
+  [terms](https://open-meteo.com/en/terms) say how long it keeps its logs.
+  Answers are held in memory for half an hour. A question that was typed is
+  kept like any other search.
 - Translations are made by macOS, with Apple's Translation framework, on the
   device. The text is not sent anywhere. Languages are downloaded by macOS,
   from Apple, after it has asked. Apple states that it may collect usage and

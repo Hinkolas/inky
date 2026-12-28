@@ -471,8 +471,8 @@ struct ModulePane: View {
         Form {
             Section {
                 Toggle("Enable \(module.info.title)", isOn: Binding(
-                    get: { preferences.isEnabled(module.id) },
-                    set: { preferences.setEnabled(module.id, $0) }
+                    get: { preferences.isInUse(module.id) },
+                    set: { context.setInUse(module.id, $0) }
                 ))
             } header: {
                 PaneHeader(icon: module.info.icon, title: module.info.title, summary: module.info.summary)
@@ -502,6 +502,11 @@ struct ModulePane: View {
                 Examples([
                     "time in tokyo", "5pm london in berlin", "time diff san francisco",
                     "monday in 3 weeks", "days until 24 dec",
+                ])
+            case WeatherModule.moduleID:
+                WeatherSettings(preferences: preferences)
+                Examples([
+                    "weather in tokyo", "weather in paris tomorrow", "new york weather friday", "weather in berlin 31 dec",
                 ])
             case "color":
                 Examples([

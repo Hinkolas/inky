@@ -73,6 +73,8 @@ final class Preferences {
     @ObservationIgnored var onPixelsPerRemChange: (() -> Void)?
     @ObservationIgnored var onColorPickFormatChange: (() -> Void)?
     @ObservationIgnored var onTranslationPairChange: (() -> Void)?
+    /// Called when the user agreed to the weather, or moved.
+    @ObservationIgnored var onWeatherChange: (() -> Void)?
     @ObservationIgnored var onClipboardRetentionChange: (() -> Void)?
     @ObservationIgnored var onClipboardConcealedChange: (() -> Void)?
     @ObservationIgnored var onHistoryLimitChange: (() -> Void)?
@@ -173,6 +175,24 @@ final class Preferences {
         }
     }
 
+    /// Whether the user agreed that Open-Meteo is asked for the weather.
+    /// Until then Weather is off, whatever its switch was last set to.
+    var agreesToWeather: Bool {
+        didSet {
+            defaults.set(agreesToWeather, forKey: Key.agreesToWeather)
+            onWeatherChange?()
+        }
+    }
+
+    /// The name of the city the weather is about where none is named. It may
+    /// be empty, or no city at all.
+    var weatherHome: String {
+        didSet {
+            defaults.set(weatherHome, forKey: Key.weatherHome)
+            onWeatherChange?()
+        }
+    }
+
     var fileSearchLimit: Int {
         didSet { defaults.set(fileSearchLimit, forKey: Key.fileSearchLimit) }
     }
@@ -248,6 +268,8 @@ final class Preferences {
         translationPair = languages.count == 2
             ? LanguagePair(languages[0], languages[1])
             : .suggested(preferred: Locale.preferredLanguages, region: Locale.current.region?.identifier)
+        agreesToWeather = defaults.bool(forKey: Key.agreesToWeather)
+        weatherHome = defaults.string(forKey: Key.weatherHome) ?? ""
         fileSearchLimit = defaults.integer(forKey: Key.fileSearchLimit)
         clipboardRetention = defaults.string(forKey: Key.clipboardRetention).flatMap(ClipboardRetention.init) ?? .threeMonths
         clipboardPastes = defaults.bool(forKey: Key.clipboardPastes)
@@ -263,6 +285,12 @@ final class Preferences {
 
     func isEnabled(_ moduleID: String) -> Bool {
         !disabledModules.contains(moduleID)
+    }
+
+    /// Whether the module does what it is there for. Weather that is enabled
+    /// but was not agreed to only offers to be turned on.
+    func isInUse(_ moduleID: String) -> Bool {
+        isEnabled(moduleID) && (moduleID != WeatherModule.moduleID || agreesToWeather)
     }
 
     func setEnabled(_ moduleID: String, _ enabled: Bool) {
@@ -300,6 +328,8 @@ final class Preferences {
         static let pixelsPerRem = "pixelsPerRem"
         static let colorPickFormat = "colorPickFormat"
         static let translationLanguages = "translationLanguages"
+        static let agreesToWeather = "agreesToWeather"
+        static let weatherHome = "weatherHome"
         static let fileSearchLimit = "fileSearchLimit"
         static let clipboardRetention = "clipboardRetention"
         static let clipboardPastes = "clipboardPastes"

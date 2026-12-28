@@ -4,6 +4,12 @@
 
 ### Added
 
+- Weather in the search: `weather in tokyo`, `weather in paris tomorrow`,
+  `new york weather friday`, up to about two weeks ahead, and just `weather` for
+  a home city chosen under Settings → Weather. It comes from Open-Meteo, a
+  service that is not part of Inky, so it is off until you agree to it: in the
+  welcome window, in Settings, or when you first ask. Your Mac asks Open-Meteo
+  directly, and nothing of it reaches the makers of Inky.
 - More time zones by their abbreviation, such as ET, CT, MT, PT, AEST, SAST
   and MEZ: `5pm ET in berlin`.
 

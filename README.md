@@ -59,6 +59,9 @@ pre-release you downloaded starts on Beta.
   (`2rem in px`).
 - **Time.** `time in tokyo`, `5pm london in berlin`, `monday in 3 weeks`,
   `days until 24 dec`.
+- **Weather.** `weather in tokyo`, `weather in paris tomorrow`, or just
+  `weather` once you chose a home city. It comes from
+  [Open-Meteo](https://open-meteo.com), and is off until you agree to that.
 - **Color.** Type `#ff6363` or `oklch(0.7 0.19 23)` to see a color and copy
   it written another way, from hex and HSL to a color in Swift. Pick Color
   copies a color from anywhere on your screen.
@@ -107,13 +110,18 @@ pre-release you downloaded starts on Beta.
 
 ## Privacy
 
-Inky goes online for three things, and each can be turned off in Settings:
+Inky goes online for four things, and each can be turned off in Settings:
 
 - **Website icons:** it asks DuckDuckGo for the icon of each website in your
   quicklinks, sending only the domain name. Local addresses such as
   `localhost` are never sent.
 - **Exchange rates:** it downloads the European Central Bank's reference
   rates, the same file for everyone, so nothing about what you convert is sent.
+- **Weather:** off until you agree to it. When you type a question about the
+  weather, your Mac asks [Open-Meteo](https://open-meteo.com/en/terms), sending
+  the city's coordinates, rounded to about 11 km, and its time zone. Open-Meteo
+  also sees your IP address. The makers of Inky see nothing of it: there is no
+  server of theirs in between.
 - **Updates:** once a day it reads the list of releases from
   `getinky.dev/appcast.xml`, and installs only updates signed with Inky's
   release key.
@@ -203,7 +211,8 @@ it only when that moved (`InkyCore/Sources/InkyCore/Clipboard/`).
 
 The calculator and the time module share a lexer and the table of units
 (`InkyCore/Sources/InkyCore/Calculator/`), each with a recursive descent parser
-of its own on top.
+of its own on top. The weather module reads places and days as the time module
+does (`InkyCore/Sources/InkyCore/Time/DayReading.swift`).
 
 </details>
 
@@ -228,7 +237,7 @@ whether a key press arrives at the launcher), `--key-delay <milliseconds>`
 (between those keys), `--run <command id>` (open the launcher the way the
 command's hotkey does), `--settings [pane]`, `--search <text>` (what
 the settings' list of all commands is narrowed down to),
-`--onboarding [hotkey|features|clipboard|online|ready]` (the welcome window,
+`--onboarding [hotkey|features|clipboard|weather|online|ready]` (the welcome window,
 at a step), `--quicklinks`, `--new-quicklink`, `--uninstall [application]`,
 `--clipboard [filter]`, `--clipboard-samples` (fill an empty history with
 made-up copies, with `--data` only), `--appearance light|dark`,
@@ -236,6 +245,8 @@ made-up copies, with `--data` only), `--appearance light|dark`,
 translations, which a run with `--data` has anyway, none for want of the
 languages, or those of macOS), `--selection <text>` (what a run with `--data`
 finds selected),
+`-agreesToWeather YES|NO`, `-weatherHome <city>` (with one dash: settings for
+this run only; the weather of a run with `--data` is made up),
 `--backdrop light|dark` (a stand-in wallpaper behind a quiet launcher, to see
 the translucency), `--data <folder>` (keep quicklinks, usage and the clipboard
 history there instead of in your own, with a pasteboard to itself and without
@@ -253,7 +264,8 @@ Bug reports and focused improvements are welcome; see
 [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as
 described in [SECURITY.md](SECURITY.md).
 
-Inky is available under the [MIT license](LICENSE). The cities the time module
+Inky is available under the [MIT license](LICENSE). The cities Inky
 knows are from [GeoNames](https://www.geonames.org), under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see the
-[third-party notices](THIRD_PARTY_NOTICES.md).
+[third-party notices](THIRD_PARTY_NOTICES.md). Weather data by
+[Open-Meteo.com](https://open-meteo.com/), under the same license.
