@@ -4,6 +4,9 @@
 
 ### Added
 
+- Inky asks macOS for a fresh icon when an app updates, even if its version
+  stays the same. **Refresh Icon** in the ⌘K menu also works for individual
+  apps, files, folders and website quicklinks.
 - Weather in the search: `weather in tokyo`, `weather in paris tomorrow`,
   `new york weather friday`, up to about two weeks ahead, and just `weather` for
   a home city chosen under Settings → Weather. It comes from Open-Meteo, a

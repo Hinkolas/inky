@@ -248,6 +248,7 @@ final class PictureStore {
     }
 }
 
+@Observable
 final class IconCache {
     static let shared = IconCache()
 
@@ -257,15 +258,24 @@ final class IconCache {
     var pictures: PictureStore?
 
     private let cache = NSCache<NSString, NSImage>()
+    private var fileRevision = 0
 
     func icon(forFile path: String) -> NSImage {
         // Finder can keep showing an older icon of a build it has seen before;
         // Inky's own icon comes straight from its bundle.
         if path == Bundle.main.bundlePath, let own = NSApp.applicationIconImage { return own }
+        // NSCache changes aren't observable. Redraw visible icons on a
+        // refresh, but ask macOS again only for the path that changed.
+        _ = fileRevision
         if let cached = cache.object(forKey: path as NSString) { return cached }
         let image = NSWorkspace.shared.icon(forFile: path)
         cache.setObject(image, forKey: path as NSString)
         return image
+    }
+
+    func invalidateFileIcons(at paths: Set<String>) {
+        for path in paths { cache.removeObject(forKey: path as NSString) }
+        fileRevision += 1
     }
 
     func icon(forType identifier: String) -> NSImage {

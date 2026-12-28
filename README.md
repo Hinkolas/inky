@@ -108,6 +108,14 @@ pre-release you downloaded starts on Beta.
 | ⎋ | Clear, go back, or close |
 | ⌘, | Settings, right at those of the command that is open |
 
+Inky asks macOS for a fresh icon when an app updates, even if its version
+stays the same. If an app, file or folder still shows its old icon, select
+it in search and choose **⌘K → Refresh Icon** to ask again. Both use the
+icon macOS supplies, which can lag behind a change to the icon file alone.
+
+For a website quicklink, the same action asks the website icon service
+again for just that domain, if website icons are on.
+
 ## Privacy
 
 Inky goes online for four things, and each can be turned off in Settings:

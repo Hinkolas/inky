@@ -11,6 +11,8 @@ public final class ApplicationModule: Module {
     )
     public var onChange: (@MainActor () -> Void)?
 
+    /// Applications whose Finder icons may have changed, by path.
+    public var onIconsChange: (@MainActor (Set<String>) -> Void)?
     /// Set by the app to show what uninstalling an application would remove.
     public var onUninstall: (@MainActor (ApplicationInfo) -> Void)?
     /// Set by the app to list the applications that can be uninstalled.
@@ -24,6 +26,7 @@ public final class ApplicationModule: Module {
     private let folders: [String]?
     /// What was listed last. Nil until the applications were first listed.
     private var listed: [Listed]?
+    private var iconRevisions: [String: IconRevision]?
     private var watcher: FolderWatcher?
     private var rescan: Task<Void, Never>?
 
@@ -73,10 +76,26 @@ public final class ApplicationModule: Module {
     }
 
     private func scan() async -> [Listed] {
-        await Task.detached(priority: .userInitiated) { [uninstaller, folders, elsewhere] in
+        let (applications, revisions) = await Task.detached(priority: .userInitiated) { [uninstaller, folders, elsewhere] in
             let found = ApplicationScanner.scan(folders) + (elsewhere.isEmpty ? [] : ApplicationScanner.scan(elsewhere))
-            return found.map { Listed(app: $0, canUninstall: uninstaller.canUninstall($0)) }
+            var revisions: [String: IconRevision] = [:]
+            let applications = found.map { app in
+                revisions[app.path] = IconRevision(app)
+                return Listed(app: app, canUninstall: uninstaller.canUninstall(app))
+            }
+            return (applications, revisions)
         }.value
+        guard !Task.isCancelled else { return applications }
+        // A web app can change its icon without changing its version.
+        // An update can also remove an app and put it back in a later scan.
+        let previous = iconRevisions
+        iconRevisions = revisions
+        if let previous {
+            let paths = Set(previous.keys).union(revisions.keys)
+            let changed = paths.filter { previous[$0] != revisions[$0] }
+            if !changed.isEmpty { onIconsChange?(changed) }
+        }
+        return applications
     }
 
     public func candidates() async -> [ResultItem] {
@@ -136,6 +155,41 @@ public final class ApplicationModule: Module {
     }
 }
 
+/// Checked as part of the existing folder scan. Only metadata is read,
+/// even for a large asset catalog.
+private struct IconRevision: Equatable, Sendable {
+    private struct Stamp: Equatable, Sendable {
+        var inode: ino_t
+        var seconds: Int
+        var nanoseconds: Int
+
+        init?(_ path: String) {
+            var info = stat()
+            guard stat(path, &info) == 0 else { return nil }
+            inode = info.st_ino
+            // The change time also catches replacements that preserve the
+            // modification date and custom Finder icons on the bundle.
+            seconds = info.st_ctimespec.tv_sec
+            nanoseconds = info.st_ctimespec.tv_nsec
+        }
+    }
+
+    private var bundle: Stamp?
+    private var info: Stamp?
+    private var assets: Stamp?
+    private var icon: Stamp?
+
+    init(_ app: ApplicationInfo) {
+        let resources = app.path + "/Contents/Resources/"
+        bundle = Stamp(app.path)
+        info = Stamp(app.path + "/Contents/Info.plist")
+        assets = Stamp(resources + "Assets.car")
+        if let name = app.iconFile, !name.isEmpty, !name.contains("/") {
+            icon = Stamp(resources + ((name as NSString).pathExtension.isEmpty ? name + ".icns" : name))
+        }
+    }
+}
+
 public struct ApplicationInfo: Identifiable, Sendable, Hashable {
     public var path: String
     /// The name Finder shows, in the user's language.
@@ -145,6 +199,7 @@ public struct ApplicationInfo: Identifiable, Sendable, Hashable {
     /// What the application calls itself to the system: `com.example.app`.
     public var bundleID: String?
     public var version: String?
+    fileprivate var iconFile: String?
 
     public init(
         path: String,
@@ -254,12 +309,14 @@ public enum ApplicationScanner {
                 }
             }
         }
-        return ApplicationInfo(
+        var app = ApplicationInfo(
             path: path,
             name: name,
             alternateNames: alternates,
             bundleID: info?["CFBundleIdentifier"] as? String,
             version: info?["CFBundleShortVersionString"] as? String
         )
+        app.iconFile = info?["CFBundleIconFile"] as? String
+        return app
     }
 }

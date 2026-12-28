@@ -219,6 +219,7 @@ final class AppContext {
         quicklinkModule.onEdit = { [unowned self] quicklink in launcher.model.editQuicklink(quicklink) }
         browser.onCreateQuicklink = { [unowned self] link in launcher.model.createQuicklink(to: link) }
         quicklinkModule.onDelete = { [unowned self] quicklink in launcher.model.deleteQuicklink(quicklink) }
+        applications.onIconsChange = { IconCache.shared.invalidateFileIcons(at: $0) }
         applications.onUninstall = { [unowned self] app in launcher.model.reviewUninstall(of: app) }
         applications.onChooseUninstall = { [unowned self] in launcher.model.showUninstaller() }
         // The module lists the applications again, without the one that went.

@@ -617,6 +617,9 @@ final class LauncherModel {
             // What Inky itself offers for a result.
             var own: [CommandAction] = []
             var disable: [CommandAction] = []
+            if let refresh = refreshIconAction(for: item.icon) {
+                own.append(refresh)
+            }
             if engine.hasRanking(item) {
                 own.append(CommandAction(title: "Reset Ranking", symbol: "arrow.counterclockwise") { [weak self] in
                     self?.resetRanking(of: item)
@@ -657,6 +660,26 @@ final class LauncherModel {
         })
         sections.append(MenuSection(title: "Inky", actions: general))
         return sections
+    }
+
+    private func refreshIconAction(for icon: Icon) -> CommandAction? {
+        let refresh: () -> Void
+        switch icon {
+        case .file(let path) where path != Bundle.main.bundlePath:
+            refresh = { [weak self] in
+                IconCache.shared.invalidateFileIcons(at: [path])
+                self?.showToast("Icon refreshed")
+            }
+        case .favicon(let host, _):
+            guard let favicons = IconCache.shared.favicons, favicons.source != .off else { return nil }
+            refresh = { [weak self] in
+                favicons.refresh(host)
+                self?.showToast("Refreshing website icon…")
+            }
+        default:
+            return nil
+        }
+        return CommandAction(title: "Refresh Icon", symbol: "arrow.clockwise", run: refresh)
     }
 
     func toggleActionMenu() {
