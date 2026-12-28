@@ -192,7 +192,7 @@ private final class StubWeather: WeatherService {
         #expect(item.title == "5° · Light rain")
         #expect(item.subtitle == "Tokyo, JP · High 16°, low 5° · Open-Meteo")
         #expect(item.icon == .symbol("cloud.rain.fill", tint: .blue))
-        #expect(item.actions.map(\.title) == ["Copy", "Open Open-Meteo"])
+        #expect(item.actions.map(\.title) == ["Copy", "Visit Open-Meteo.com"])
     }
 
     @Test func oneRequestAnswersForEveryDay() async throws {

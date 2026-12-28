@@ -223,13 +223,14 @@ public final class WeatherModule: Module {
             }
             icon = current.condition.icon(isDay: current.isDay)
         }
-        // Its license asks for the name to be there.
+        // Its license asks for credit next to the data, and a link: that is
+        // the second action, as a row has no links.
         details.append(OpenMeteo.name)
         return row(
             title: title, subtitle: details.joined(separator: " · "), icon: icon,
             actions: [
                 .copy(title, title: "Copy"),
-                Action("Open \(OpenMeteo.name)", symbol: "safari") { _ in NSWorkspace.shared.open(OpenMeteo.website) },
+                Action("Visit Open-Meteo.com", symbol: "safari") { _ in NSWorkspace.shared.open(OpenMeteo.website) },
             ]
         )
     }
