@@ -6,6 +6,31 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Inky</title>
         <item>
+            <title>0.1.0-rc.5</title>
+            <pubDate>Mon, 28 Dec 2026 20:52:36 +0000</pubDate>
+            <link>https://github.com/Hinkolas/inky</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/Hinkolas/inky/releases/tag/v0.1.0-rc.5</sparkle:fullReleaseNotesLink>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>109</sparkle:version>
+            <sparkle:shortVersionString>0.1.0-rc.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<p>The fifth release candidate brings weather forecasts to the search, recognizes more time zone abbreviations and refreshes app icons when apps update.</p>
+<div class="markdown-heading"><h3 class="heading-element">Added</h3><a id="user-content-added" class="anchor" aria-label="Permalink: Added" href="#added"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Type <code>weather in tokyo</code>, <code>weather in paris tomorrow</code> or <code>new york weather friday</code> for current conditions and forecasts up to about two weeks ahead. Choose a home city in Settings → Weather to use <code>weather</code> on its own.</li>
+<li>Weather is off until you agree to it in the welcome window, in Settings or when you first ask. Your Mac sends the city's rounded coordinates and time zone directly to <a href="https://open-meteo.com/" rel="nofollow">Open-Meteo</a>. The makers of Inky never receive your query.</li>
+<li>Inky recognizes more time zone abbreviations, including ET, CT, MT, PT, AEST, SAST and MEZ. Try <code>5pm ET in berlin</code>.</li>
+<li>Inky asks macOS for a fresh icon when an app updates, even if its version stays the same. Choose <strong>⌘K → Refresh Icon</strong> to refresh an individual app, file, folder or website quicklink. If only the icon file changed, macOS may still return the previous icon.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Fixed</h3><a id="user-content-fixed" class="anchor" aria-label="Permalink: Fixed" href="#fixed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>MST now follows Denver's clock, including daylight saving time. It previously followed Phoenix. WIT now uses eastern Indonesian time instead of Jakarta time.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.5/Inky-0.1.0-rc.5.zip" length="4281857" type="application/octet-stream" sparkle:edSignature="zJBKlHRXgFJbRpeNLV9iV7PLi8tcmZmoI1X6Izrq4qUyeAY4tOfJce/8U1zPrv6+JmWGNu4zz09uSZMl5ONlCQ=="/>
+        </item>
+        <item>
             <title>0.1.0-rc.4</title>
             <pubDate>Tue, 22 Dec 2026 13:20:39 +0000</pubDate>
             <link>https://github.com/Hinkolas/inky</link>
@@ -56,27 +81,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
 ]]></description>
             <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.3/Inky-0.1.0-rc.3.zip" length="4070257" type="application/octet-stream" sparkle:edSignature="MnXmMPxhIDct4mq99oC8yKKbEmiMwI0QadA59OS5H9J+e6bQ2Clf1qNSl9C0p/xz0XaUtSuVLvReVq6sT/RCAA=="/>
         </item>
-        <item>
-            <title>0.1.0-rc.2</title>
-            <pubDate>Wed, 18 Nov 2026 15:46:16 +0000</pubDate>
-            <link>https://github.com/Hinkolas/inky</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/Hinkolas/inky/releases/tag/v0.1.0-rc.2</sparkle:fullReleaseNotesLink>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>89</sparkle:version>
-            <sparkle:shortVersionString>0.1.0-rc.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<p>A color is copied from anywhere on the screen with Pick Color: that is the second release candidate.</p>
-<div class="markdown-heading"><h3 class="heading-element">Added</h3><a id="user-content-added" class="anchor" aria-label="Permalink: Added" href="#added"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<ul>
-<li>Pick Color, a command that shows the loupe of macOS to copy a color from anywhere on the screen: hex unless Settings → Color says another way. It needs no permission to see the screen. A card beside the pointer shows the color and says what was copied. A color a Display P3 screen shows beyond sRGB keeps what it is in OKLCH and the other wide ways, and hex and RGB say the nearest color they can.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.2/Inky-0.1.0-rc.2.zip" length="4037875" type="application/octet-stream" sparkle:edSignature="RnB2XI7HzioCecbiJCisWcg9eYC3m3N4P0voYxzUPjy9dCKdzqnchE5mhNFEeISn0towkGvIu2cvsk0qwnVqDQ=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 03Tf/kzUovrBbkj2I3eXiVu4pa7BGLyJjGZpFGaHj4Fkm0+tKIE6w0xVveDS0CiEl01Y/6yBQymV1Yht/VylDA==
-length: 7911
+edSignature: ZFNvdZZikRT3YHk8xIvq7+sY/2wvmZ25J78PrKAfyBZI/GalbazilNfmWKOHvXfhgOJ7UhaCUVF9wWElrd4iCg==
+length: 8934
 -->
