@@ -186,6 +186,30 @@ import Testing
         #expect(source.requests.count == 2)
     }
 
+    @Test func refreshesOnlyTheChosenWebsiteEvenAfterARecentAnswer() async throws {
+        let source = Source()
+        let directory = makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = makeStore(source, directory: directory)
+        for host in ["a.example.org", "b.example.org"] {
+            source.answer(host, (Self.png, 200))
+            store.load(host)
+        }
+        await wait { store.iconCount == 2 }
+        let before = try #require(store.icon(for: "a.example.org"))
+        let other = try #require(store.icon(for: "b.example.org"))
+
+        store.refresh("a.example.org")
+        store.refresh("a.example.org")
+        await wait { store.icon(for: "a.example.org") != before }
+
+        #expect(try #require(store.icon(for: "a.example.org")).fetched > before.fetched)
+        #expect(store.icon(for: "b.example.org") == other)
+        #expect(source.requests.count == 3)
+        #expect(source.requests.last == "https://icons.duckduckgo.com/ip3/a.example.org.ico")
+        #expect(store.refresh == nil)
+    }
+
     @Test func refreshesWhatIsKeptAndWhatIsAskedFor() async {
         let source = Source()
         for host in ["a.example.org", "b.example.org", "c.example.org"] {
@@ -217,6 +241,7 @@ import Testing
         store.source = .off
         #expect(store.icon(for: "github.com") == nil)
         store.load("gitlab.com")
+        store.refresh("github.com")
         store.refreshAll(including: ["gitlab.com"])
         try? await Task.sleep(for: .milliseconds(20))
         #expect(source.requests.count == 1)

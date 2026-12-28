@@ -103,6 +103,12 @@ public final class FaviconStore {
         enqueue(host)
     }
 
+    /// Asks again for just this website, even after a recent answer or failure.
+    public func refresh(_ host: String) {
+        guard source != .off else { return }
+        enqueue(host)
+    }
+
     /// Fetches every icon again: those that are kept, and those of `hosts`.
     public func refreshAll(including hosts: some Sequence<String> = [String]()) {
         guard source != .off, refresh?.isRunning != true else { return }
