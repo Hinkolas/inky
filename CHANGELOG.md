@@ -1,26 +1,30 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.5 — 2026-12-28
+
+The fifth release candidate brings weather forecasts to the search, recognizes
+more time zone abbreviations and refreshes app icons when apps update.
 
 ### Added
 
+- Type `weather in tokyo`, `weather in paris tomorrow` or `new york weather friday`
+  for current conditions and forecasts up to about two weeks ahead. Choose
+  a home city in Settings → Weather to use `weather` on its own.
+- Weather is off until you agree to it in the welcome window, in Settings or
+  when you first ask. Your Mac sends the city's rounded coordinates and time
+  zone directly to [Open-Meteo](https://open-meteo.com/). The makers of Inky
+  never receive your query.
+- Inky recognizes more time zone abbreviations, including ET, CT, MT, PT,
+  AEST, SAST and MEZ. Try `5pm ET in berlin`.
 - Inky asks macOS for a fresh icon when an app updates, even if its version
-  stays the same. **Refresh Icon** in the ⌘K menu also works for individual
-  apps, files, folders and website quicklinks.
-- Weather in the search: `weather in tokyo`, `weather in paris tomorrow`,
-  `new york weather friday`, up to about two weeks ahead, and just `weather` for
-  a home city chosen under Settings → Weather. It comes from Open-Meteo, a
-  service that is not part of Inky, so it is off until you agree to it: in the
-  welcome window, in Settings, or when you first ask. Your Mac asks Open-Meteo
-  directly, and nothing of it reaches the makers of Inky.
-- More time zones by their abbreviation, such as ET, CT, MT, PT, AEST, SAST
-  and MEZ: `5pm ET in berlin`.
+  stays the same. Choose **⌘K → Refresh Icon** to refresh an individual app,
+  file, folder or website quicklink. If only the icon file changed, macOS
+  may still return the previous icon.
 
 ### Fixed
 
-- MST is the time in Denver, with summer time, as EST is that in New York. It
-  was the time in Phoenix. WIT is the time in the east of Indonesia, not that
-  in Jakarta.
+- MST now follows Denver's clock, including daylight saving time. It previously
+  followed Phoenix. WIT now uses eastern Indonesian time instead of Jakarta time.
 
 ## 0.1.0-rc.4 — 2026-12-22
 
