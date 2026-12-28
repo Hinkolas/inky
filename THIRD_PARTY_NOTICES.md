@@ -187,13 +187,15 @@ and are not trading quotes. See the
 [ECB copyright and disclaimer](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html).
 No live exchange-rate dataset is bundled in the source; test rates are fixtures.
 
-Weather is fetched at runtime from [Open-Meteo.com](https://open-meteo.com/),
-under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited in the
-weather settings and results. Inky rounds temperatures and puts the weather
-codes into words. The free service is for
+[Weather data by Open-Meteo.com](https://open-meteo.com/), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), is fetched at runtime
+and credited in the weather settings and results. Open-Meteo makes it from the
+forecasts of [national weather services](https://open-meteo.com/en/licence).
+Inky changes it: temperatures are rounded, and weather codes put into words.
+Open-Meteo does not endorse Inky. The free service is for
 [non-commercial use](https://open-meteo.com/en/terms): an Inky that is sold,
 takes subscriptions or shows advertisements needs a plan of its own. No weather
-data is bundled in releases; test answers are fixtures.
+data is bundled in releases; the tests contain a shortened, altered answer.
 
 Website icons are fetched at runtime from DuckDuckGo's icon service. Icons and
 trademarks belong to their respective owners and are not covered by Inky's MIT

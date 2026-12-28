@@ -267,5 +267,10 @@ described in [SECURITY.md](SECURITY.md).
 Inky is available under the [MIT license](LICENSE). The cities Inky
 knows are from [GeoNames](https://www.geonames.org), under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see the
-[third-party notices](THIRD_PARTY_NOTICES.md). Weather data by
-[Open-Meteo.com](https://open-meteo.com/), under the same license.
+[third-party notices](THIRD_PARTY_NOTICES.md).
+
+[Weather data by Open-Meteo.com](https://open-meteo.com/), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Open-Meteo is an
+[open source project](https://github.com/open-meteo/open-meteo) that brings
+together the forecasts of
+[national weather services](https://open-meteo.com/en/licence).

@@ -9,6 +9,11 @@ import Foundation
 public struct OpenMeteo: WeatherService {
     public static let name = "Open-Meteo"
     public static let website = URL(string: "https://open-meteo.com/")!
+    /// How it asks to be credited wherever its data is shown, with a link to
+    /// its website.
+    public static let credit = "Weather data by Open-Meteo.com"
+    /// The license of the data, CC BY 4.0, and the weather services it is from.
+    public static let license = URL(string: "https://open-meteo.com/en/licence")!
     /// The terms and the privacy policy.
     public static let terms = URL(string: "https://open-meteo.com/en/terms")!
     /// How many days there are forecasts for, today among them. The last of
