@@ -197,6 +197,11 @@ folder (`~/Library/Application Support/Inky (Debug)`). It never touches the
 data of an installed Inky, and both can run side by side with different
 hotkeys.
 
+`make` signs Debug builds with your Apple Development certificate if you have
+one, which a free Apple ID gets in Xcode → Settings → Accounts. Without one, macOS
+takes every build for a new app and asks for permissions such as Accessibility
+again.
+
 <details>
 <summary><strong>How it is organized</strong></summary>
 
