@@ -33,6 +33,7 @@ struct WindowSettings: View {
     let context: AppContext
 
     @State private var access = WindowAccess.current
+    @State private var systemTiles = SystemTiling.reactsToEdges
     @State private var displays = WindowManager.displays
     /// Nil until the user chooses another than the one that is in use.
     @State private var chosen: String?
@@ -44,6 +45,9 @@ struct WindowSettings: View {
 
         if isOn, access != .allApplications {
             AccessSection(access: access)
+        }
+        if isOn, systemTiles, preferences.zoneDisplay != .never {
+            SystemTilingSection()
         }
 
         Section {
@@ -107,11 +111,13 @@ struct WindowSettings: View {
             }
         }
         .disabled(!isOn)
-        // Neither says when it changes: access is granted in System Settings.
+        // Nothing says when these change: both are set in System Settings.
         .task {
             while !Task.isCancelled {
                 let current = WindowAccess.current
                 if access != current { access = current }
+                let tiles = SystemTiling.reactsToEdges
+                if systemTiles != tiles { systemTiles = tiles }
                 try? await Task.sleep(for: .seconds(1))
             }
         }
@@ -148,6 +154,26 @@ private struct AccessSection: View {
             }
         } footer: {
             Text("To move the windows of other apps, Inky has to be allowed to control them. That is a far-reaching permission: macOS may show a notice while Inky has it. Inky uses it for your windows, to paste for you and to read what you selected when you ask it to.")
+        }
+    }
+}
+
+/// Says that macOS puts windows into place as well.
+private struct SystemTilingSection: View {
+    var body: some View {
+        Section {
+            LabeledContent {
+                Button("Open Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            } label: {
+                Label("macOS also tiles windows at the screen edges", systemImage: "exclamationmark.triangle.fill")
+                    .symbolRenderingMode(.multicolor)
+            }
+        } footer: {
+            Text("Both may react when you drag a window there. You can turn it off in Desktop & Dock, under Windows: “Drag windows to screen edges to tile” and “Drag windows to menu bar to fill screen”.")
         }
     }
 }
