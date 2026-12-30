@@ -573,6 +573,22 @@ private final class FakeWindow: MovableWindow {
     }
 }
 
+// MARK: - macOS's own tiling
+
+@Suite struct SystemTilingTests {
+    private let side = "EnableTilingByEdgeDrag"
+    private let top = "EnableTopTilingByEdgeDrag"
+
+    @Test func itIsOnUntilBothAreTurnedOff() {
+        #expect(SystemTiling.reactsToEdges { _ in nil })
+        #expect(SystemTiling.reactsToEdges { [side: false][$0] })
+        #expect(SystemTiling.reactsToEdges { [side: false, top: true][$0] })
+        #expect(!SystemTiling.reactsToEdges { [side: false, top: false][$0] })
+        // As `defaults write` leaves it.
+        #expect(!SystemTiling.reactsToEdges { [side: NSNumber(value: 0), top: NSNumber(value: 0)][$0] })
+    }
+}
+
 // MARK: - The module
 
 @MainActor
