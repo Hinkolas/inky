@@ -16,6 +16,7 @@ final class AppContext {
     let contacts: ContactsModule
     let translation: TranslationModule
     let weather: WeatherModule
+    let windows: WindowManager
     let updates = Updates()
 
     /// Called when the commands that can be run, or their hotkeys, may have
@@ -147,6 +148,18 @@ final class AppContext {
             initialHotkeys: preferences.formerClipboardHotkey.map { [ClipboardModule.historyID: $0] } ?? [:]
         )
 
+        #if DEBUG
+        let movesWindows = DebugLaunch.dataDirectory == nil
+        #else
+        let movesWindows = true
+        #endif
+        windows = WindowManager(
+            shortcuts: WindowShortcutStore(fileURL: directory.appendingPathComponent("windows.json")),
+            preferences: preferences,
+            isLive: movesWindows
+        )
+        let windowModule = WindowModule()
+
         // This order is the order of sections when nothing is typed.
         engine = SearchEngine(
             modules: [
@@ -154,6 +167,7 @@ final class AppContext {
                 commands,
                 clipboardModule,
                 SystemModule(),
+                windowModule,
                 applications,
                 SystemSettingsModule(),
                 contacts,
@@ -252,12 +266,16 @@ final class AppContext {
         weather.onChooseHome = { [unowned self] in launcher.model.openSettings(weather.id) }
         preferences.onWeatherChange = { [unowned self] in updateWeather() }
         updateWeather()
+        windowModule.onRun = { [windows] command, pid in try await windows.run(command, pid: pid) }
+        windows.onShortcutsChange = { [unowned self] in onCommandsChange() }
+        preferences.onZoneDisplayChange = { [windows] in windows.update() }
         clipboardModule.onClear = { [clipboard] in
             Task { await clipboard.clear() }
         }
         preferences.onModulesChange = { [unowned self] in
             updateClipboardRecording()
             updateWeather()
+            windows.update()
             engine.modulesDidChange()
             onCommandsChange()
         }
@@ -290,6 +308,27 @@ final class AppContext {
     func setInUse(_ moduleID: String, _ isOn: Bool) {
         if isOn, moduleID == weather.id, !agreeToWeather() { return }
         preferences.setEnabled(moduleID, isOn)
+        if isOn, moduleID == WindowModule.moduleID, WindowAccess.current == .none {
+            #if DEBUG
+            if DebugLaunch.isQuiet || DebugLaunch.dataDirectory != nil { return }
+            #endif
+            WindowAccess.request()
+        }
+    }
+
+    /// What runs with `combo` already, other than a window shortcut: "opens
+    /// Inky", "is the hotkey of Clipboard History".
+    func hotkeyUse(of combo: KeyCombo) -> String? {
+        if combo == preferences.hotkey { return "already opens Inky" }
+        // One that is switched off leaves its keys to others meanwhile.
+        guard let id = engine.commandStore.command(with: combo), let item = engine.command(withID: id) else { return nil }
+        return "is already the hotkey of \(item.title)"
+    }
+
+    /// What `combo` does to windows, on any kind of display, while that is on.
+    func windowShortcut(with combo: KeyCombo) -> WindowCommand? {
+        guard windows.isOn else { return nil }
+        return WindowLayout.all.lazy.compactMap { [windows] in windows.shortcuts.command(with: combo, in: $0) }.first
     }
 
     /// Whether the user agrees that Open-Meteo is asked for the weather. They

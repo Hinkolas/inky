@@ -110,6 +110,9 @@ struct CommandRow<Accessory: View>: View {
             let name = context.engine.item(withID: other)?.title ?? "another command"
             return "This is already the hotkey of \(name)."
         }
+        if let window = context.windowShortcut(with: combo) {
+            return "Windows uses this hotkey for \(window.title)."
+        }
         return nil
     }
 }

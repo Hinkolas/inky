@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Windows: drag a window to put it into a part of the screen, or send it there
+  with a shortcut. Each kind of display has a layout of its own, chosen by its
+  shape: four columns on a 32:9 display, which also pair up to 16:9, three on
+  a 21:9 one, and halves, thirds and quarters on any other. ⌃⌥←, ⌃⌥↑ and ⌃⌥→
+  are left, center and right on a 32:9 display, and left half, full screen and
+  right half on a MacBook. ⌃⌥↓ gives a window its earlier size back, and
+  ⌃⌥⌘← and ⌃⌥⌘→ take it to another display.
+- The shortcuts, a gap between windows, and when zones show up while dragging
+  are chosen in Settings → Windows. Move Window Left, Center Window and others
+  are commands in the search as well.
+- Windows is off until you turn it on. To move the windows of other apps, it
+  needs the permission to control them.
+
 ## 0.1.0-rc.5 — 2026-12-28
 
 The fifth release candidate brings weather forecasts to the search, recognizes

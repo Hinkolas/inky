@@ -229,6 +229,14 @@ struct HotkeyRecorder: View {
         case button
         /// Part of a row in a list of commands, most of which have none.
         case inline
+        /// One of several beside each other, only as wide as its keys. Where
+        /// there is none it says `adding`, or is a plus.
+        case chip(adding: String?)
+
+        /// Whether Delete takes the hotkey away.
+        var canRemove: Bool {
+            if case .button = self { false } else { true }
+        }
     }
 
     /// Nil while there is none.
@@ -246,6 +254,7 @@ struct HotkeyRecorder: View {
             switch style {
             case .button: button
             case .inline: inline
+            case .chip(let adding): chip(adding: adding)
             }
         }
         .onDisappear(perform: stop)
@@ -269,6 +278,44 @@ struct HotkeyRecorder: View {
         .help(isRecording ? "Press Escape to cancel" : "Click to record a new hotkey")
     }
 
+    private func chip(adding: String?) -> some View {
+        Button {
+            if isRecording { stop() } else { start() }
+        } label: {
+            Group {
+                if isRecording {
+                    recordingLabel
+                } else if let combo {
+                    Keycap(combo.symbols)
+                } else if let adding {
+                    Text(adding).foregroundStyle(.tertiary)
+                } else {
+                    Image(systemName: "plus")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                        .frame(width: 20)
+                }
+            }
+            .frame(minHeight: 22)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .help(isRecording ? "Press Escape to cancel, or Delete to remove the shortcut" : combo == nil ? "Add a shortcut" : "Click to change or remove the shortcut")
+        .accessibilityLabel(combo.map { "Shortcut \($0.symbols.joined(separator: " "))" } ?? "Add Shortcut")
+    }
+
+    private var recordingLabel: some View {
+        Text("Press keys…")
+            .foregroundStyle(Color.accentColor)
+            .padding(.horizontal, 7)
+            .frame(height: 20)
+            .background(
+                Color.accentColor.opacity(0.14),
+                in: RoundedRectangle(cornerRadius: 5.5, style: .continuous)
+            )
+    }
+
     /// Where the hotkeys of a list line up.
     private static let inlineWidth: CGFloat = 132
 
@@ -279,14 +326,7 @@ struct HotkeyRecorder: View {
             } label: {
                 Group {
                     if isRecording {
-                        Text("Press keys…")
-                            .foregroundStyle(Color.accentColor)
-                            .padding(.horizontal, 7)
-                            .frame(height: 20)
-                            .background(
-                                Color.accentColor.opacity(0.14),
-                                in: RoundedRectangle(cornerRadius: 5.5, style: .continuous)
-                            )
+                        recordingLabel
                     } else if let combo {
                         Keycap(combo.symbols)
                     } else {
@@ -321,7 +361,7 @@ struct HotkeyRecorder: View {
             }
             let candidate = KeyCombo(event: event)
             // In a list, Delete on its own takes the hotkey away.
-            if style == .inline, candidate.flags.isEmpty,
+            if style.canRemove, candidate.flags.isEmpty,
                [kVK_Delete, kVK_ForwardDelete].contains(Int(event.keyCode)) {
                 if combo != nil { combo = nil }
                 stop()
@@ -530,12 +570,15 @@ struct ModulePane: View {
                 ClipboardSettings(preferences: preferences, history: context.clipboard)
             case "contacts":
                 ContactsSettings(context: context)
+            case WindowModule.moduleID:
+                WindowSettings(context: context)
             default:
                 EmptyView()
             }
 
-            // The quicklinks are listed above, with what else is done to one.
-            if module.id != "quicklinks" {
+            // The quicklinks are listed above, with what else is done to one,
+            // and so is what the window commands do, with its shortcuts.
+            if module.id != "quicklinks", module.id != WindowModule.moduleID {
                 ModuleCommands(module: module, context: context)
             }
         }

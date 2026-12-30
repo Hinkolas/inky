@@ -85,6 +85,11 @@ nonisolated struct Motion: Equatable, Sendable {
         animation(.easeOut(duration: 0.22).delay(0.1), reduced: nil)
     }
 
+    /// A zone turning into the next one, as the pointer goes across a display.
+    var zone: Animation? {
+        animation(.snappy(duration: 0.16), reduced: nil)
+    }
+
     var press: Animation? {
         animation(.easeOut(duration: 0.12), reduced: .easeOut(duration: 0.12))
     }
