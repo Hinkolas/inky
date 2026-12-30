@@ -3,6 +3,13 @@ SCHEME  := Inky
 BUILD   := build
 XCODE   := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(BUILD)
 
+# macOS ties permissions such as Accessibility to an app's signature. Without a
+# certificate that is a new one with every build, and what was allowed is asked
+# for again. Debug builds are signed with an Apple Development certificate if
+# this Mac has one; `make run SIGN=-` does without.
+SIGN    ?= $(shell security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple Development: / { print $$2; exit }')
+SIGNING := $(if $(filter-out -,$(SIGN)),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=$(SIGN))
+
 PLACES  := InkyCore/Sources/InkyCore/Resources/places.tsv
 
 TLDS    := InkyCore/Sources/InkyCore/Resources/tlds.txt
@@ -10,7 +17,7 @@ TLDS    := InkyCore/Sources/InkyCore/Resources/tlds.txt
 .PHONY: build release run test places tlds clean
 
 build: ## Debug build
-	$(XCODE) -configuration Debug build
+	$(XCODE) -configuration Debug $(SIGNING) build
 
 release: ## Optimized build
 	$(XCODE) -configuration Release build
