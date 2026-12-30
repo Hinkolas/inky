@@ -80,6 +80,8 @@ final class Preferences {
     @ObservationIgnored var onHistoryLimitChange: (() -> Void)?
     /// Called when a module was turned on or off.
     @ObservationIgnored var onModulesChange: (() -> Void)?
+    /// Called when zones are to be shown at other times.
+    @ObservationIgnored var onZoneDisplayChange: (() -> Void)?
 
     var hotkey: KeyCombo {
         didSet {
@@ -224,6 +226,24 @@ final class Preferences {
     /// it is the one that opens Inky. Set by the app after registering them.
     var unavailableHotkeys: Set<String> = []
 
+    /// The window shortcuts macOS did not accept. Set by the app as well.
+    var unavailableWindowShortcuts: Set<KeyCombo> = []
+
+    /// When the zones are shown while a window is dragged.
+    var zoneDisplay: ZoneDisplay {
+        didSet {
+            defaults.set(zoneDisplay.rawValue, forKey: Key.zoneDisplay)
+            onZoneDisplayChange?()
+        }
+    }
+
+    /// The points kept free between windows that are put into zones.
+    var windowGap: Int {
+        didSet { defaults.set(windowGap, forKey: Key.windowGap) }
+    }
+
+    static let windowGapRange = 0...40
+
     /// The hotkey the clipboard history had when it was the only command
     /// with one. It is where the hotkeys of commands start from.
     var formerClipboardHotkey: KeyCombo? {
@@ -233,6 +253,14 @@ final class Preferences {
 
     private var disabledModules: Set<String> {
         didSet { defaults.set(disabledModules.sorted(), forKey: Key.disabledModules) }
+    }
+
+    /// The modules that are off until the user turns them on. The others are
+    /// on until they are turned off.
+    private static let optional: Set = [WindowModule.moduleID]
+
+    private var enabledModules: Set<String> {
+        didSet { defaults.set(enabledModules.sorted(), forKey: Key.enabledModules) }
     }
 
     var hasLaunchedBefore: Bool {
@@ -274,6 +302,9 @@ final class Preferences {
         clipboardRetention = defaults.string(forKey: Key.clipboardRetention).flatMap(ClipboardRetention.init) ?? .threeMonths
         clipboardPastes = defaults.bool(forKey: Key.clipboardPastes)
         clipboardKeepsConcealed = defaults.bool(forKey: Key.clipboardKeepsConcealed)
+        zoneDisplay = defaults.string(forKey: Key.zoneDisplay).flatMap(ZoneDisplay.init) ?? .always
+        windowGap = min(max(defaults.integer(forKey: Key.windowGap), Self.windowGapRange.lowerBound), Self.windowGapRange.upperBound)
+        enabledModules = Set(defaults.stringArray(forKey: Key.enabledModules) ?? [])
         // Modules were called providers before, and their switches were kept under that name.
         if defaults.object(forKey: Key.disabledModules) == nil,
            let disabled = defaults.stringArray(forKey: Key.disabledProviders) {
@@ -284,7 +315,7 @@ final class Preferences {
     }
 
     func isEnabled(_ moduleID: String) -> Bool {
-        !disabledModules.contains(moduleID)
+        Self.optional.contains(moduleID) ? enabledModules.contains(moduleID) : !disabledModules.contains(moduleID)
     }
 
     /// Whether the module does what it is there for. Weather that is enabled
@@ -294,7 +325,9 @@ final class Preferences {
     }
 
     func setEnabled(_ moduleID: String, _ enabled: Bool) {
-        if enabled {
+        if Self.optional.contains(moduleID) {
+            if enabled { enabledModules.insert(moduleID) } else { enabledModules.remove(moduleID) }
+        } else if enabled {
             disabledModules.remove(moduleID)
         } else {
             disabledModules.insert(moduleID)
@@ -336,6 +369,9 @@ final class Preferences {
         static let clipboardKeepsConcealed = "clipboardKeepsConcealed"
         static let clipboardHotkey = "clipboardHotkey"
         static let disabledModules = "disabledModules"
+        static let enabledModules = "enabledModules"
+        static let zoneDisplay = "zoneDisplay"
+        static let windowGap = "windowGap"
         static let disabledProviders = "disabledProviders"
         static let hasLaunchedBefore = "hasLaunchedBefore"
         static let lastVersion = "lastVersion"

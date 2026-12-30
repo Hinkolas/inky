@@ -6,6 +6,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKey: GlobalHotKey?
     /// The hotkeys of commands that macOS accepted, by the command's id.
     private var commandHotKeys: [String: (combo: KeyCombo, hotKey: GlobalHotKey)] = [:]
+    /// The shortcuts that move windows, by their keys: what the same keys do
+    /// depends on the display.
+    private var windowHotKeys: [KeyCombo: GlobalHotKey] = [:]
     private let statusItem = StatusItemController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -43,6 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         registerHotKey()
         context.updates.start()
+        context.windows.start()
+        registerCommandHotKeys()
 
         Task {
             await context.engine.reloadAll()
@@ -93,6 +98,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             registered.hotKey.unregister()
         }
         commandHotKeys = [:]
+        for hotKey in windowHotKeys.values { hotKey.unregister() }
+        windowHotKeys = [:]
         // While the user records a new hotkey the old ones must not fire.
         guard !preferences.isRecordingHotkey else { return }
 
@@ -118,6 +125,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             commandHotKeys[id] = nil
         }
 
+        // A command that was given keys takes them from the windows.
+        let windowShortcuts = preferences.isRecordingHotkey
+            ? []
+            : context.windows.wantedShortcuts.subtracting(wanted.values).subtracting([preferences.hotkey])
+        for (combo, hotKey) in windowHotKeys where !windowShortcuts.contains(combo) {
+            hotKey.unregister()
+            windowHotKeys[combo] = nil
+        }
+
         var unavailable: Set<String> = []
         var taken: Set<KeyCombo> = [preferences.hotkey]
         taken.formUnion(commandHotKeys.values.map(\.combo))
@@ -133,6 +149,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if preferences.unavailableHotkeys != unavailable {
             preferences.unavailableHotkeys = unavailable
+        }
+
+        var refused: Set<KeyCombo> = []
+        for combo in windowShortcuts where windowHotKeys[combo] == nil {
+            windowHotKeys[combo] = GlobalHotKey(combo) { [weak self] in self?.context.windows.run(combo) }
+            if windowHotKeys[combo] == nil { refused.insert(combo) }
+        }
+        if preferences.unavailableWindowShortcuts != refused {
+            preferences.unavailableWindowShortcuts = refused
         }
     }
 }
