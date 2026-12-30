@@ -348,7 +348,7 @@ private struct FeaturesStep: View {
                 StepHeader(
                     icon: .symbol("square.grid.2x2.fill", tint: .blue),
                     title: "Features",
-                    summary: "Switch off what you will not use. Only Weather starts out off: it needs your OK first."
+                    summary: "Switch off what you will not use. Weather and Windows start out off: they need your OK first."
                 )
             } footer: {
                 Text("Each feature has its own page in Settings, with more to choose.")
@@ -470,6 +470,9 @@ private struct ClipboardStep: View {
         if let other = store.command(with: combo), other != ClipboardModule.historyID {
             let name = context.engine.item(withID: other)?.title ?? "another command"
             return "This is already the hotkey of \(name)."
+        }
+        if let window = context.windowShortcut(with: combo) {
+            return "Windows uses this hotkey for \(window.title)."
         }
         return nil
     }

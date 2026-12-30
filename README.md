@@ -87,6 +87,12 @@ pre-release you downloaded starts on Beta.
 - **File search.** Files and folders from the Spotlight index, below the
   other results. Search Files shows more of them on a screen of its own, with
   a preview and details, and what you opened lately while nothing is typed.
+- **Windows.** Drag a window across the screen and let go of it in a zone, or
+  use a shortcut. The zones fit the display: four 8:9 columns that pair up to
+  16:9 on a 32:9 monitor, thirds on a 21:9 one, halves, thirds and quarters on
+  a MacBook, and the same keys do what makes sense on each. Hold ⇧ or press
+  Esc to only move a window. It is off until you turn it on under Settings →
+  Windows, where every shortcut can be changed.
 - **System commands.** Lock, sleep, restart, empty the Trash, toggle dark
   mode.
 - **Nothing typed is lost.** Click elsewhere and the launcher opens again as
@@ -156,6 +162,8 @@ Inky runs: nothing of them is written to disk.
 To keep what other apps copy, Inky needs to be allowed under System Settings →
 Privacy & Security → Paste from Other Apps. To paste for you it presses ⌘V,
 which takes Accessibility access; without it, Inky copies and you paste.
+Windows, if you turn it on, takes the same access, for every app whose windows
+it is to move. macOS may show a notice while Inky has it.
 See [SECURITY.md](SECURITY.md) for storage, permissions and reporting a
 vulnerability.
 
@@ -210,8 +218,8 @@ configures and the body card), `Sidebar` for narrowing down what is shown,
 controls that go inside them. Extensions will describe the same parts as data.
 
 Your data is in `~/Library/Application Support/Inky/`: `quicklinks.json`,
-`usage.json`, `fallbacks.json`, `commands.json` and `history.json`, the
-searches ↑ brings back. The clipboard history is
+`usage.json`, `fallbacks.json`, `commands.json`, `windows.json` (the window
+shortcuts you changed) and `history.json`, the searches ↑ brings back. The clipboard history is
 in `Clipboard/history.sqlite`, with the images as files next to it, searched
 through an SQLite FTS5 trigram index. macOS does not say when something is
 copied; Inky looks at the pasteboard's change count twice a second and reads
@@ -221,6 +229,12 @@ The calculator and the time module share a lexer and the table of units
 (`InkyCore/Sources/InkyCore/Calculator/`), each with a recursive descent parser
 of its own on top. The weather module reads places and days as the time module
 does (`InkyCore/Sources/InkyCore/Time/DayReading.swift`).
+
+The zones of each kind of display are in
+`InkyCore/Sources/InkyCore/Windows/WindowLayout.swift`. macOS does not say when
+a window is dragged: Inky listens to the mouse, and looks whether the window
+under it goes along (`WindowDrag.swift`). Windows are moved through the
+Accessibility API, off the main thread (`WindowMover.swift`).
 
 </details>
 
@@ -253,6 +267,8 @@ made-up copies, with `--data` only), `--appearance light|dark`,
 translations, which a run with `--data` has anyway, none for want of the
 languages, or those of macOS), `--selection <text>` (what a run with `--data`
 finds selected),
+`-enabledModules '("windows")'` (with one dash: Windows is on for this run
+only; a run with `--data` never moves a window),
 `-agreesToWeather YES|NO`, `-weatherHome <city>` (with one dash: settings for
 this run only; the weather of a run with `--data` is made up),
 `--backdrop light|dark` (a stand-in wallpaper behind a quiet launcher, to see

@@ -46,6 +46,14 @@ version before reporting a problem that may already have been fixed.
   once cleared, neither file keeps what was typed.
 - Accessibility access allows selected-text reading and simulated ⌘V. Automation
   access supports commands sent to Finder and other system applications.
+- Windows is off until the user turns it on. While it is on, Inky moves and
+  resizes the windows of other applications with Accessibility access, which
+  since macOS 27.3 can be given for all applications or for some. It listens to
+  mouse clicks and drags anywhere, but not to keys, and compares the place and
+  size of the window under the pointer to tell whether it is dragged. It does
+  not read what is in a window, nor its title, and keeps nothing about windows
+  on disk. Where a window was before is held in memory. Escape is taken only
+  while zones are showing.
 - Contacts are read only after the user allowed it in Settings → Contacts:
   names, nicknames, companies, email addresses and phone numbers. They are
   held in memory while Inky runs and are not written to disk. Switching
