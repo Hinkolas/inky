@@ -4,8 +4,8 @@ import SwiftUI
 
 /// When the zones come up while a window is dragged.
 enum ZoneDisplay: String, CaseIterable, Identifiable {
-    case always
     case shift
+    case always
     case never
 
     var id: Self { self }
