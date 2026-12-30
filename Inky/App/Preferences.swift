@@ -302,7 +302,7 @@ final class Preferences {
         clipboardRetention = defaults.string(forKey: Key.clipboardRetention).flatMap(ClipboardRetention.init) ?? .threeMonths
         clipboardPastes = defaults.bool(forKey: Key.clipboardPastes)
         clipboardKeepsConcealed = defaults.bool(forKey: Key.clipboardKeepsConcealed)
-        zoneDisplay = defaults.string(forKey: Key.zoneDisplay).flatMap(ZoneDisplay.init) ?? .always
+        zoneDisplay = defaults.string(forKey: Key.zoneDisplay).flatMap(ZoneDisplay.init) ?? .shift
         windowGap = min(max(defaults.integer(forKey: Key.windowGap), Self.windowGapRange.lowerBound), Self.windowGapRange.upperBound)
         enabledModules = Set(defaults.stringArray(forKey: Key.enabledModules) ?? [])
         // Modules were called providers before, and their switches were kept under that name.

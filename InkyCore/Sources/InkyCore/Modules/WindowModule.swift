@@ -13,7 +13,7 @@ public final class WindowModule: Module {
     public let id = WindowModule.moduleID
     public let info = ModuleInfo(
         title: "Windows",
-        summary: "Drag a window to a part of the screen, or send it there with a shortcut. Each kind of display has its own layout.",
+        summary: "Hold ⇧ while you drag a window to put it into a part of the screen, or send it there with a shortcut. Each kind of display has its own layout.",
         icon: .symbol("macwindow", tint: .blue)
     )
     public var onChange: (@MainActor () -> Void)?

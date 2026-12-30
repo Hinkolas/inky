@@ -87,12 +87,12 @@ pre-release you downloaded starts on Beta.
 - **File search.** Files and folders from the Spotlight index, below the
   other results. Search Files shows more of them on a screen of its own, with
   a preview and details, and what you opened lately while nothing is typed.
-- **Windows.** Drag a window across the screen and let go of it in a zone, or
+- **Windows.** Hold ⇧ while you drag a window and let go of it in a zone, or
   use a shortcut. The zones fit the display: four 8:9 columns that pair up to
   16:9 on a 32:9 monitor, thirds on a 21:9 one, halves, thirds and quarters on
-  a MacBook, and the same keys do what makes sense on each. Hold ⇧ or press
-  Esc to only move a window. It is off until you turn it on under Settings →
-  Windows, where every shortcut can be changed.
+  a MacBook, and the same keys do what makes sense on each. It is off
+  until you turn it on under Settings → Windows, where every shortcut can be
+  changed, and zones can be made to show whenever you drag a window.
 - **System commands.** Lock, sleep, restart, empty the Trash, toggle dark
   mode.
 - **Nothing typed is lost.** Click elsewhere and the launcher opens again as
