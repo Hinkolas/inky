@@ -262,29 +262,72 @@ public enum Trash {
     /// user belongs to the Mac, not to the person uninstalling it.
     @MainActor
     public static func move(_ paths: [String]) async -> [String] {
+        await move(paths, askingFinder: askFinder(toDelete:))
+    }
+
+    static func move(_ paths: [String], askingFinder: @Sendable ([String]) async -> Void) async -> [String] {
         let left = await Task.detached(priority: .userInitiated) {
             paths.filter { path in
                 guard exists(path) else { return false }
                 return (try? FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)) == nil
             }
         }.value
-        guard !left.isEmpty else { return [] }
 
         // Finder says nothing useful when it fails, and nothing at all when
         // the user cancels. What counts is whether the files are gone.
-        try? AppleScript.run(finderScript(deleting: left))
+        let forFinder = left.filter(finderCanHelp(with:))
+        if !forFinder.isEmpty { await askingFinder(forFinder) }
         return left.filter(exists)
     }
 
-    /// One delete for all of them, so Finder asks for a password once.
-    static func finderScript(deleting paths: [String]) -> String {
-        let files = paths.map { path in
-            let escaped = path
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-            return "(POSIX file \"\(escaped)\" as alias)"
+    /// Whether Finder may be able to move what Inky could not.
+    ///
+    /// It can where a password is what is missing, and it may change
+    /// applications where others may not. A file that is the user's own, in a
+    /// folder that is too, needs no password: macOS protects it, as it does
+    /// the containers of applications. Finder is refused as well then, and
+    /// only puts up an error.
+    static func finderCanHelp(with path: String) -> Bool {
+        func isOwn(_ path: String) -> Bool {
+            let attributes = try? FileManager.default.attributesOfItem(atPath: path)
+            return (attributes?[.ownerAccountID] as? NSNumber)?.uint32Value == getuid()
         }
-        return "tell application \"Finder\" to delete {\(files.joined(separator: ", "))}"
+        return path.hasSuffix(".app") || !isOwn(path) || !isOwn((path as NSString).deletingLastPathComponent)
+    }
+
+    /// Has Finder move the files, and waits until it is done. That takes as
+    /// long as the user needs for whatever macOS and Finder ask, so the wait
+    /// is on a thread of its own: on the main thread Inky would be frozen,
+    /// with the launcher in front of the very question.
+    private static func askFinder(toDelete paths: [String]) async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                _ = try? finderEvent(deleting: paths).sendEvent(
+                    options: [.waitForReply, .canInteract, .canSwitchLayer], timeout: 600
+                )
+                continuation.resume()
+            }
+        }
+    }
+
+    /// What `tell application "Finder" to delete` sends. One for all of the
+    /// files, so Finder asks for a password once. AppleScript itself runs on
+    /// the main thread only.
+    static func finderEvent(deleting paths: [String]) -> NSAppleEventDescriptor {
+        let event = NSAppleEventDescriptor(
+            eventClass: AEEventClass(kAECoreSuite),
+            eventID: AEEventID(kAEDelete),
+            targetDescriptor: NSAppleEventDescriptor(bundleIdentifier: "com.apple.finder"),
+            returnID: AEReturnID(kAutoGenerateReturnID),
+            transactionID: AETransactionID(kAnyTransactionID)
+        )
+        let files = NSAppleEventDescriptor.list()
+        for path in paths {
+            // Zero adds it at the end.
+            files.insert(NSAppleEventDescriptor(fileURL: URL(fileURLWithPath: path)), at: 0)
+        }
+        event.setParam(files, forKeyword: keyDirectObject)
+        return event
     }
 
     /// Whether there is anything at the path, a link that leads nowhere included.
