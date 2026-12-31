@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.6 — 2026-12-31
+
+The sixth release candidate puts windows into place: drag them there while you
+hold ⇧, or send them with a shortcut.
 
 ### Added
 
@@ -16,6 +19,9 @@
   Center Window and others are commands in the search as well.
 - Windows is off until you turn it on. To move the windows of other apps, it
   needs the permission to control them.
+- macOS tiles windows at the screen edges too, and both may react to the same
+  drag. Settings → Windows says so while that is on, and opens the settings
+  where it is turned off.
 
 ### Fixed
 
