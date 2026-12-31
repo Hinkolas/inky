@@ -449,16 +449,6 @@ import Testing
         #expect(summary(moved: []) == "Nothing was moved")
     }
 
-    @Test func asksFinderForEveryFileAtOnce() throws {
-        let paths = ["/Applications/Pako.app", "/Library/Caches/A \"quoted\" \\ näme"]
-        let event = Trash.finderEvent(deleting: paths)
-        #expect(event.eventClass == AEEventClass(kAECoreSuite))
-        #expect(event.eventID == AEEventID(kAEDelete))
-        let files = try #require(event.paramDescriptor(forKeyword: keyDirectObject))
-        #expect(files.numberOfItems == 2)
-        #expect((1...2).map { files.atIndex($0)?.fileURLValue?.path } == paths)
-    }
-
     @Test func asksFinderOnlyWhereItCanHelp() throws {
         let home = try Home()
         try home.addFile("Library/Preferences/io.github.hinkolas.pako.plist")

@@ -159,6 +159,7 @@ final class AppContext {
             isLive: movesWindows
         )
         let windowModule = WindowModule()
+        let system = SystemModule()
 
         // This order is the order of sections when nothing is typed.
         engine = SearchEngine(
@@ -166,7 +167,7 @@ final class AppContext {
                 quicklinkModule,
                 commands,
                 clipboardModule,
-                SystemModule(),
+                system,
                 windowModule,
                 applications,
                 SystemSettingsModule(),
@@ -233,6 +234,7 @@ final class AppContext {
         quicklinkModule.onEdit = { [unowned self] quicklink in launcher.model.editQuicklink(quicklink) }
         browser.onCreateQuicklink = { [unowned self] link in launcher.model.createQuicklink(to: link) }
         quicklinkModule.onDelete = { [unowned self] quicklink in launcher.model.deleteQuicklink(quicklink) }
+        system.onFailure = { [unowned self] error in launcher.model.report(error) }
         applications.onIconsChange = { IconCache.shared.invalidateFileIcons(at: $0) }
         applications.onUninstall = { [unowned self] app in launcher.model.reviewUninstall(of: app) }
         applications.onChooseUninstall = { [unowned self] in launcher.model.showUninstaller() }

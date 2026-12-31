@@ -262,7 +262,7 @@ public enum Trash {
     /// user belongs to the Mac, not to the person uninstalling it.
     @MainActor
     public static func move(_ paths: [String]) async -> [String] {
-        await move(paths, askingFinder: askFinder(toDelete:))
+        await move(paths, askingFinder: { try? await Finder.delete($0) })
     }
 
     static func move(_ paths: [String], askingFinder: @Sendable ([String]) async -> Void) async -> [String] {
@@ -293,41 +293,6 @@ public enum Trash {
             return (attributes?[.ownerAccountID] as? NSNumber)?.uint32Value == getuid()
         }
         return path.hasSuffix(".app") || !isOwn(path) || !isOwn((path as NSString).deletingLastPathComponent)
-    }
-
-    /// Has Finder move the files, and waits until it is done. That takes as
-    /// long as the user needs for whatever macOS and Finder ask, so the wait
-    /// is on a thread of its own: on the main thread Inky would be frozen,
-    /// with the launcher in front of the very question.
-    private static func askFinder(toDelete paths: [String]) async {
-        await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                _ = try? finderEvent(deleting: paths).sendEvent(
-                    options: [.waitForReply, .canInteract, .canSwitchLayer], timeout: 600
-                )
-                continuation.resume()
-            }
-        }
-    }
-
-    /// What `tell application "Finder" to delete` sends. One for all of the
-    /// files, so Finder asks for a password once. AppleScript itself runs on
-    /// the main thread only.
-    static func finderEvent(deleting paths: [String]) -> NSAppleEventDescriptor {
-        let event = NSAppleEventDescriptor(
-            eventClass: AEEventClass(kAECoreSuite),
-            eventID: AEEventID(kAEDelete),
-            targetDescriptor: NSAppleEventDescriptor(bundleIdentifier: "com.apple.finder"),
-            returnID: AEReturnID(kAutoGenerateReturnID),
-            transactionID: AETransactionID(kAnyTransactionID)
-        )
-        let files = NSAppleEventDescriptor.list()
-        for path in paths {
-            // Zero adds it at the end.
-            files.insert(NSAppleEventDescriptor(fileURL: URL(fileURLWithPath: path)), at: 0)
-        }
-        event.setParam(files, forKeyword: keyDirectObject)
-        return event
     }
 
     /// Whether there is anything at the path, a link that leads nowhere included.
