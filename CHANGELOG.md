@@ -20,8 +20,8 @@
 ### Fixed
 
 - Inky no longer freezes while Finder or macOS ask something during an
-  uninstall. It waited for the answer with the launcher in front of the
-  question.
+  uninstall, with the launcher in front of the question, or while Empty Trash
+  is at work.
 - Uninstalling an app from the App Store no longer ends in an error from Finder.
   macOS can refuse to let go of such an app's container. Inky then says that
   one file could not be moved.
