@@ -449,11 +449,37 @@ import Testing
         #expect(summary(moved: []) == "Nothing was moved")
     }
 
-    @Test func writesPathsFinderCanRead() {
-        let script = Trash.finderScript(deleting: ["/Applications/Pako.app", "/Library/Caches/A \"quoted\" \\ name"])
-        #expect(script == """
-        tell application "Finder" to delete {(POSIX file "/Applications/Pako.app" as alias), \
-        (POSIX file "/Library/Caches/A \\"quoted\\" \\\\ name" as alias)}
-        """)
+    @Test func asksFinderForEveryFileAtOnce() throws {
+        let paths = ["/Applications/Pako.app", "/Library/Caches/A \"quoted\" \\ näme"]
+        let event = Trash.finderEvent(deleting: paths)
+        #expect(event.eventClass == AEEventClass(kAECoreSuite))
+        #expect(event.eventID == AEEventID(kAEDelete))
+        let files = try #require(event.paramDescriptor(forKeyword: keyDirectObject))
+        #expect(files.numberOfItems == 2)
+        #expect((1...2).map { files.atIndex($0)?.fileURLValue?.path } == paths)
+    }
+
+    @Test func asksFinderOnlyWhereItCanHelp() throws {
+        let home = try Home()
+        try home.addFile("Library/Preferences/io.github.hinkolas.pako.plist")
+        let app = try home.addApplication("Pako", identifier: "io.github.hinkolas.pako")
+        // The Mac's, not the user's: a password helps.
+        #expect(Trash.finderCanHelp(with: "/Library/Preferences"))
+        #expect(Trash.finderCanHelp(with: app.path))
+        #expect(!Trash.finderCanHelp(with: home.path + "/Library/Preferences/io.github.hinkolas.pako.plist"))
+    }
+
+    @Test func leavesWhatIsProtectedWithoutAskingFinder() async throws {
+        let home = try Home()
+        try home.addFile("Library/Containers/io.github.hinkolas.pako/data")
+        let path = home.path + "/Library/Containers/io.github.hinkolas.pako"
+        // Stands in for the protection of macOS: it cannot be moved either.
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: path) }
+
+        let left = await Trash.move([path, home.path + "/Library/nothing"]) { paths in
+            Issue.record("Asked Finder for \(paths)")
+        }
+        #expect(left == [path])
     }
 }
