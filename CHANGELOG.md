@@ -17,6 +17,15 @@
 - Windows is off until you turn it on. To move the windows of other apps, it
   needs the permission to control them.
 
+### Fixed
+
+- Inky no longer freezes while Finder or macOS ask something during an
+  uninstall. It waited for the answer with the launcher in front of the
+  question.
+- Uninstalling an app from the App Store no longer ends in an error from Finder.
+  macOS can refuse to let go of such an app's container. Inky then says that
+  one file could not be moved.
+
 ## 0.1.0-rc.5 — 2026-12-28
 
 The fifth release candidate brings weather forecasts to the search, recognizes
