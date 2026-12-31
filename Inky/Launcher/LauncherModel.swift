@@ -723,7 +723,7 @@ final class LauncherModel {
         action.run()
     }
 
-    private func report(_ error: Error) {
+    func report(_ error: Error) {
         if isVisible() {
             showToast(error.localizedDescription)
         } else {

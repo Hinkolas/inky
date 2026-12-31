@@ -10,6 +10,8 @@ public final class SystemModule: Module {
         icon: .symbol("gearshape.fill", tint: .gray)
     )
     public var onChange: (@MainActor () -> Void)?
+    /// Called when a command fails that the launcher did not wait for.
+    public var onFailure: (@MainActor (Error) -> Void)?
 
     public init() {}
 
@@ -20,7 +22,11 @@ public final class SystemModule: Module {
         var tint: Tint
         var keywords: [String] = []
         var confirmation: Confirmation?
-        var run: @MainActor @Sendable () throws -> Void
+        /// Whether it can take long. The launcher does not wait for it then:
+        /// it closes when a command is done, and the user may have it open
+        /// again by that time.
+        var isLong = false
+        var run: @MainActor @Sendable () async throws -> Void
     }
 
     public func candidates() async -> [ResultItem] {
@@ -32,8 +38,11 @@ public final class SystemModule: Module {
                 kind: "System",
                 keywords: command.keywords,
                 actions: [
-                    Action(command.title, symbol: command.symbol, confirmation: command.confirmation) { _ in
-                        try command.run()
+                    Action(command.title, symbol: command.symbol, confirmation: command.confirmation) { [weak self] _ in
+                        guard command.isLong else { return try await command.run() }
+                        Task {
+                            do { try await command.run() } catch { self?.onFailure?(error) }
+                        }
                     },
                 ]
             )
@@ -67,9 +76,10 @@ public final class SystemModule: Module {
                 title: "Empty the Trash?",
                 message: "Items in the Trash will be permanently deleted.",
                 confirmTitle: "Empty Trash"
-            )
+            ),
+            isLong: true
         ) {
-            try AppleScript.run("tell application \"Finder\" to empty trash")
+            try await Finder.emptyTrash()
         },
         Command(id: "toggle-appearance", title: "Toggle Dark Mode", symbol: "circle.lefthalf.filled", tint: .gray, keywords: ["Appearance", "Light Mode"]) {
             try AppleScript.run("tell application \"System Events\" to tell appearance preferences to set dark mode to not dark mode")
