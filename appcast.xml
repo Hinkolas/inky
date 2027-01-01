@@ -6,6 +6,32 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Inky</title>
         <item>
+            <title>0.1.0-rc.6</title>
+            <pubDate>Fri, 01 Jan 2027 01:27:46 +0000</pubDate>
+            <link>https://github.com/Hinkolas/inky</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/Hinkolas/inky/releases/tag/v0.1.0-rc.6</sparkle:fullReleaseNotesLink>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>116</sparkle:version>
+            <sparkle:shortVersionString>0.1.0-rc.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<p>The sixth release candidate puts windows into place: drag them there while you hold ⇧, or send them with a shortcut.</p>
+<div class="markdown-heading"><h3 class="heading-element">Added</h3><a id="user-content-added" class="anchor" aria-label="Permalink: Added" href="#added"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Windows: hold ⇧ while you drag a window to put it into a part of the screen, or send it there with a shortcut. Each kind of display has a layout of its own, chosen by its shape: four columns on a 32:9 display, which also pair up to 16:9, three on a 21:9 one, and halves, thirds and quarters on any other. ⌃⌥←, ⌃⌥↑ and ⌃⌥→ are left, center and right on a 32:9 display, and left half, full screen and right half on a MacBook. ⌃⌥↓ gives a window its earlier size back, and ⌃⌥⌘← and ⌃⌥⌘→ take it to another display.</li>
+<li>The shortcuts, a gap between windows, and whether zones show up with every window that is dragged are chosen in Settings → Windows. Move Window Left, Center Window and others are commands in the search as well.</li>
+<li>Windows is off until you turn it on. To move the windows of other apps, it needs the permission to control them.</li>
+<li>macOS tiles windows at the screen edges too, and both may react to the same drag. Settings → Windows says so while that is on, and opens the settings where it is turned off.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Fixed</h3><a id="user-content-fixed" class="anchor" aria-label="Permalink: Fixed" href="#fixed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Inky no longer freezes while Finder or macOS ask something during an uninstall, with the launcher in front of the question, or while Empty Trash is at work.</li>
+<li>Uninstalling an app from the App Store no longer ends in an error from Finder. macOS can refuse to let go of such an app's container. Inky then says that one file could not be moved.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.6/Inky-0.1.0-rc.6.zip" length="4417506" type="application/octet-stream" sparkle:edSignature="6agu5mFFr8HH0bWHlnTbDmaI8cXSczmw7cyutUnL3ZUAAb6EqoFChP4WSuGTDUraeeFRLWdLhPSDEZxK4nPZCA=="/>
+        </item>
+        <item>
             <title>0.1.0-rc.5</title>
             <pubDate>Mon, 28 Dec 2026 20:52:36 +0000</pubDate>
             <link>https://github.com/Hinkolas/inky</link>
@@ -56,34 +82,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
 ]]></description>
             <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.4/Inky-0.1.0-rc.4.zip" length="4187606" type="application/octet-stream" sparkle:edSignature="X+kByhe1MKFRVJSYq2kG+rI00i0pusMySUDg80KJL/VlFIcoFay34ohNKtDO5buroEfxUflsg6QVF27Va9XMCQ=="/>
         </item>
-        <item>
-            <title>0.1.0-rc.3</title>
-            <pubDate>Tue, 24 Nov 2026 20:46:29 +0000</pubDate>
-            <link>https://github.com/Hinkolas/inky</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/Hinkolas/inky/releases/tag/v0.1.0-rc.3</sparkle:fullReleaseNotesLink>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>96</sparkle:version>
-            <sparkle:shortVersionString>0.1.0-rc.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<p>The panes of System Settings are found from the search, and Inky says when it was updated: that is the third release candidate.</p>
-<div class="markdown-heading"><h3 class="heading-element">Added</h3><a id="user-content-added" class="anchor" aria-label="Permalink: Added" href="#added"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<ul>
-<li>System Settings, a module that finds the panes of System Settings, such as Wi‑Fi, Displays, Battery or iCloud, with the name and icon System Settings gives them. Panes this Mac does not have are left out, as Touch ID on one without it, and panes that other applications installed are found too. The module can be switched off, as every module can, and every pane is a command that can get a hotkey.</li>
-<li>Inky says when it was updated: the first time a new version runs, a small window names the version it was updated to and the one before, with a link to what is new.</li>
-</ul>
-<div class="markdown-heading"><h3 class="heading-element">Fixed</h3><a id="user-content-fixed" class="anchor" aria-label="Permalink: Fixed" href="#fixed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<ul>
-<li>A hyphen that is typed finds a name written with another dash, such as System Settings writes Wi‑Fi.</li>
-<li>Applications that ship inside another are found, as Xcode has Device Hub, Instruments, Accessibility Inspector, Create ML, FileMerge and Icon Composer. The name of the application they ship in is shown after theirs. They go with that application and are not offered to be uninstalled on their own.</li>
-<li>The update window comes to the front when Check for Updates is run, also when macOS does not make Inky the active app. Run again while the window is still open, the command brings it back in front of the app in use, where before it could stay hidden behind it.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/Hinkolas/inky/releases/download/v0.1.0-rc.3/Inky-0.1.0-rc.3.zip" length="4070257" type="application/octet-stream" sparkle:edSignature="MnXmMPxhIDct4mq99oC8yKKbEmiMwI0QadA59OS5H9J+e6bQ2Clf1qNSl9C0p/xz0XaUtSuVLvReVq6sT/RCAA=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: ZFNvdZZikRT3YHk8xIvq7+sY/2wvmZ25J78PrKAfyBZI/GalbazilNfmWKOHvXfhgOJ7UhaCUVF9wWElrd4iCg==
-length: 8934
+edSignature: 3UYFWHGZx8u5o606yvimf6ZwT2MDpoIZpN04V0+rZuGPgV+rbfO2qu7Vqu6McHJr8RkJKizx8Nro0dSouKSFCA==
+length: 9103
 -->
